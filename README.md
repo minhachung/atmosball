@@ -4,18 +4,13 @@
 
 ## Overview & Motivation 
 
-AtmosBall is an independent machine learning research project on how different climate conditions influence individual Major League Baseball (MLB) player performance.
+AtmosBall is an independent machine learning research project investigating how different climatic conditions influence individual Major League Baseball (MLB) player performance.
 
-My initial motivation was very simple- I wanted to know why Tarik Skubal did not perform
-as well as he did in Detroit. It was abnormal for me to see why he wouldn't perform **better* if not the same
-in Los Angeles since I personally perform much better (both in life and athletics) in a warmer climate. 
+My initial motivation was very simple—I wanted to know why Tarik Skubal did not perform as well in Los Angeles as he did in Detroit. I found it unusual that he wouldn't perform *better*, if not equally well, in Los Angeles, since I personally perform much better (both in life and athletics) in a warmer climate.
 
-Was it just the fact that he preferred Detroit over the Dodgers? Now that he is going back to 
-the cold weather with the Mets, would he be able to come back to his peak performance? Or, are there just more
-factors that overshadow weather as a variable to a player's performance?
+Was it simply that he preferred Detroit over Los Angeles? Now that he is returning to a colder climate with the Mets, will he be able to return to his peak performance? Or are there other factors that overshadow weather as a variable influencing a player's performance?
 
-The project integrates MLB Statcast data, historical meteorological observations, numerical physics simulations,
-hierarchical Bayesian inference, and machine learning to develop a framework for weather-adjusted player evaluation.
+The project integrates MLB Statcast data, historical meteorological observations, numerical physics simulations, hierarchical Bayesian inference, and machine learning to develop a framework for weather-adjusted player evaluation.
 
 ## Research Questions
 
