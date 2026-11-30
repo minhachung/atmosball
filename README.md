@@ -1,2 +1,5 @@
-# weatherball
-bring cody back please
+# AtmosBall 
+
+## Physics-Guided Machine Learning for Weather-Adjusted MLB Player Performance 
+
+
