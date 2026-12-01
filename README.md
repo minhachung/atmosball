@@ -16,6 +16,8 @@ Was it simply that he preferred Detroit over Los Angeles? Now that he is returni
 
 Answering questions like these requires knowing what the air actually does to a baseball. A thrown or batted ball is governed by gravity, aerodynamic drag, and the Magnus force, and both drag and Magnus scale with air density. Textbook models of these forces use simplified, fixed coefficients. AtmosBall instead writes the equations of motion as a differentiable ODE, so the unknown aerodynamic quantities (drag and lift coefficients, and how they depend on speed, spin, and atmosphere) can be learned from millions of tracked MLB pitches by gradient descent. A small neural network corrects what the physics gets wrong, while the physics keeps the model interpretable and data-efficient.
 
+Note: This project is implemented **FROM SCRATCH** for educational purposes. 
+
 ## Research Questions
 
 - Can a differentiable physics simulator, trained on Statcast tracking data, reproduce observed pitch trajectories more accurately than a standard fixed-coefficient physics model?
