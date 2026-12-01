@@ -16,6 +16,8 @@ Was it simply that he preferred Detroit over Los Angeles? Will a change in clima
 
 It is well established that weather changes baseball on average: warm air helps fly balls carry, and more home runs are hit on hot days. Much less is known about whether **individual players respond to weather differently**, whether those differences are real or just noise, and what kinds of players are most sensitive. AtmosBall treats weather as an input to machine learning models of game-level performance and uses modern heterogeneous-effect methods to answer that question with honest uncertainty.
 
+Note: This project is going to be built FROM SCRATCH for educational purposes.
+
 ## Research Questions
 
 1. How do temperature, humidity, atmospheric pressure, wind, and precipitation relate to game-level player performance?
@@ -38,20 +40,32 @@ It is well established that weather changes baseball on average: warm air helps 
 
 ## Modeling Framework
 
-The unit of observation is a **player-game**: one pitcher's start, or one hitter's game. For player $i$ in game $g$:
+## Modeling Framework
+
+The unit of observation is a **player-game**: one pitcher's start, or one hitter's game. For player $i$ in game $g$, outcomes are modeled with a hierarchical Bayesian model:
 
 ```math
-y_{ig} = f(\mathbf{x}_{ig}) + \mathbf{w}_g^\top \left( \boldsymbol{\beta} + \mathbf{b}_i \right) + \varepsilon_{ig}
+\begin{aligned}
+y_{ig} &\sim \text{Likelihood}\big(\eta_{ig}\big) \\
+\eta_{ig} &= \alpha + \alpha_i + \gamma_{\text{park}[g]} + \delta_{\text{season}[g]} + \mathbf{x}_{ig}^\top \boldsymbol{\theta} + \mathbf{w}_g^\top \left( \boldsymbol{\beta} + \mathbf{b}_i \right) \\
+\mathbf{b}_i &= \Gamma\,\mathbf{z}_i + \mathbf{u}_i, \qquad \mathbf{u}_i \sim \mathcal{N}(\mathbf{0}, \Sigma_u)
+\end{aligned}
 ```
 
 - $y_{ig}$: game-level outcome (e.g., strikeouts in a start, runs allowed, expected wOBA in a game)
-- $\mathbf{x}_{ig}$: baseball context (player quality, opponent, park, season, month, handedness, day/night)
-- $\mathbf{w}_g$: raw weather variables at game time
+- Likelihood: chosen to match the outcome (negative binomial with an exposure offset for counts, normal for rate statistics)
+- $\eta_{ig}$: linear predictor on the scale of the link function
+- $\alpha_i$: player $i$'s baseline performance
+- $\gamma_{\text{park}}$, $\delta_{\text{season}}$: park and season effects
+- $\mathbf{x}_{ig}$: other baseball context (opponent, month, handedness, day/night)
+- $\mathbf{w}_g$: raw weather variables at game time (standardized)
 - $\boldsymbol{\beta}$: league-wide weather effect
 - $\mathbf{b}_i$: player $i$'s deviation from the league-wide effect. **This is the central quantity of the project.**
+- $\mathbf{z}_i$: player traits (e.g., velocity, spin, batted-ball profile, age)
+- $\Gamma$: how player traits predict weather sensitivity
+- $\Sigma_u$: between-player variation in sensitivity that traits do not explain
 
-The core question "Who is more affected?" becomes: how large is the spread of the $\mathbf{b}_i$, and what explains it?
-
+The core question "Who is more affected?" becomes three estimable quantities: whether the spread of the $\mathbf{b}_i$ is meaningfully greater than zero, which players' $\mathbf{b}_i$ are credibly different from zero, and how much of that spread is explained by player traits ($\Gamma$) versus left unexplained ($\Sigma_u$).
 ### Methods to compare
 
 | Method | Role |
