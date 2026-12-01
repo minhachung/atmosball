@@ -2,6 +2,10 @@
 
 ### Physics-Guided Machine Learning for Weather-Adjusted MLB Player Performance
 
+<img width="636" height="481" alt="image" src="https://github.com/user-attachments/assets/dcec2ad4-57c6-4f2b-8a22-56a747970518" />
+
+hi there
+
 ## Overview & Motivation 
 
 AtmosBall is an independent machine learning research project that builds a **differentiable physics simulator of baseball flight**. It uses that simulator to study how atmospheric conditions change pitches, batted balls, and ultimately player performance.
