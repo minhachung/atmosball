@@ -66,17 +66,6 @@ y_{ig} &\sim \text{Likelihood}\big(\eta_{ig}\big) \\
 - $\Sigma_u$: between-player variation in sensitivity that traits do not explain
 
 The core question "Who is more affected?" becomes three estimable quantities: whether the spread of the $\mathbf{b}_i$ is meaningfully greater than zero, which players' $\mathbf{b}_i$ are credibly different from zero, and how much of that spread is explained by player traits ($\Gamma$) versus left unexplained ($\Sigma_u$).
-### Methods to compare
-
-| Method | Role |
-|---|---|
-| Regression with weather × player-trait interactions | Explains *why* certain players are more sensitive |
-| Mixed-effects models with random slopes | Player-specific weather slopes with partial pooling |
-| Bayesian hierarchical models | Full uncertainty on every player's sensitivity |
-| Causal forests and meta-learners | Flexible heterogeneous weather effects as functions of player traits |
-| Double/debiased machine learning | Separates weather effects from park, schedule, and opponent confounding |
-| Gradient boosting with SHAP interaction values | Predictive benchmark and interpretation |
-| Generalized additive models with interactions | Smooth, interpretable effect curves |
 
 ## Data Sources
 
