@@ -16,7 +16,7 @@ Was it simply that he preferred Detroit over Los Angeles? Will a change in clima
 
 It is well established that weather changes baseball on average: warm air helps fly balls carry, and more home runs are hit on hot days. Much less is known about whether **individual players respond to weather differently**, whether those differences are real or just noise, and what kinds of players are most sensitive. AtmosBall treats weather as an input to machine learning models of game-level performance and uses modern heterogeneous-effect methods to answer that question with honest uncertainty.
 
-Note: This project is going to be built FROM SCRATCH for educational purposes.
+Note: This project is going to be built **FROM SCRATCH** for educational purposes.
 
 ## Research Questions
 
