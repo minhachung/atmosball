@@ -1,108 +1,106 @@
-# AtmosBall 
+# AtmosBall
 
-### Physics-Guided Machine Learning for Weather-Adjusted MLB Player Performance
+**Who Does the Weather Affect? Machine Learning for Player-Specific Weather Sensitivity in MLB**
 
 <img width="636" height="481" alt="image" src="https://github.com/user-attachments/assets/dcec2ad4-57c6-4f2b-8a22-56a747970518" />
 
 hi there
 
-## Overview & Motivation 
+## Overview & Motivation
 
-AtmosBall is an independent machine learning research project that builds a **differentiable physics simulator of baseball flight**. It uses that simulator to study how atmospheric conditions change pitches, batted balls, and ultimately player performance.
+AtmosBall is an independent machine learning research project investigating how weather conditions influence individual Major League Baseball (MLB) player performance, and, most importantly, **which players are affected more than others**.
 
-My initial motivation was very simple—I wanted to know why Tarik Skubal did not perform as well in Los Angeles as he did in Detroit. I found it unusual that he wouldn't perform *better*, if not equally well, in Los Angeles, since I personally perform much better (both in life and athletics) in a warmer climate.
+My initial motivation was very simple: I wanted to know why Tarik Skubal did not perform as well in Los Angeles as he did in Detroit. I found it unusual that he wouldn't perform better, if not equally well, in Los Angeles, since I personally perform much better (both in life and athletics) in a warmer climate.
 
-Was it simply that he preferred Detroit over Los Angeles? Now that he is returning to a colder climate with the Mets, will he be able to return to his peak performance? Or are there other factors that overshadow weather as a variable influencing a player's performance?
+Was it simply that he preferred Detroit over Los Angeles? Will a change in climate affect his performance going forward? Or are there other factors that overshadow weather as a variable influencing a player's performance?
 
-Answering questions like these requires knowing what the air actually does to a baseball. A thrown or batted ball is governed by gravity, aerodynamic drag, and the Magnus force, and both drag and Magnus scale with air density. Textbook models of these forces use simplified, fixed coefficients. AtmosBall instead writes the equations of motion as a differentiable ODE, so the unknown aerodynamic quantities (drag and lift coefficients, and how they depend on speed, spin, and atmosphere) can be learned from millions of tracked MLB pitches by gradient descent. A small neural network corrects what the physics gets wrong, while the physics keeps the model interpretable and data-efficient.
-
-Note: This project is implemented **FROM SCRATCH** for educational purposes. 
+It is well established that weather changes baseball on average: warm air helps fly balls carry, and more home runs are hit on hot days. Much less is known about whether **individual players respond to weather differently**, whether those differences are real or just noise, and what kinds of players are most sensitive. AtmosBall treats weather as an input to machine learning models of game-level performance and uses modern heterogeneous-effect methods to answer that question with honest uncertainty.
 
 ## Research Questions
 
-- Can a differentiable physics simulator, trained on Statcast tracking data, reproduce observed pitch trajectories more accurately than a standard fixed-coefficient physics model?
-- How do drag and lift coefficients depend on velocity, spin rate, spin axis, and air density, and do the learned relationships agree with wind-tunnel and published baseball-physics results?
-- How much do temperature, humidity, pressure, altitude, and air density change pitch movement (induced break) and batted-ball carry?
-- Does a physics-guided model (simulator plus learned residual) generalize better across seasons and ballparks than a purely data-driven model of the same size?
-- Do individual pitchers' arsenals differ in atmospheric sensitivity, for example because of their spin characteristics?
-- Can the simulator support counterfactual "same pitch, different air" analysis, such as how a pitcher's arsenal would move in a different home ballpark?
+1. How do temperature, humidity, atmospheric pressure, wind, and precipitation relate to game-level player performance?
+2. Do individual players differ in their sensitivity to weather beyond what random variation would produce?
+3. If they do, which players are most affected, and which player characteristics (e.g., pitch velocity, spin, batted-ball profile, age, handedness) explain the differences?
+4. Are individual weather sensitivities stable across seasons?
+5. Do player-specific weather effects improve out-of-sample predictions compared with a single league-wide weather effect?
 
 ## Research Objectives
 
-Construct an integrated pitch-tracking and meteorological dataset.
-Implement a numerical trajectory simulator (gravity + drag + Magnus) with a validated ODE solver.
-Make the simulator differentiable end-to-end and fit aerodynamic parameters by gradient descent.
-Add a neural residual term (universal differential equation) and compare it against the pure-physics model.
-Benchmark against non-physics baselines (gradient boosting, MLP) under chronological validation.
-Quantify parameter and predictive uncertainty (ensembles and/or Bayesian inference).
-Extend from pitches to batted balls, where spin is unobserved and must be treated as a latent variable.
-Use the trained simulator for weather-adjusted, counterfactual player analysis.
-Develop an interactive trajectory visualization dashboard.
-Produce a reproducible research manuscript.
+- Construct an integrated player-game dataset combining Statcast, game metadata, and historical weather.
+- Build strong weather-agnostic baselines for game-level player performance.
+- Estimate league-wide weather effects while controlling for park, season, month, opponent, and player quality.
+- Estimate player-specific weather effects with several heterogeneous-effect methods and compare them.
+- Test whether between-player differences are statistically real, stable across seasons, and predictive out of sample.
+- Explain sensitivity using player characteristics.
+- Quantify uncertainty in every player-level estimate.
+- Develop an interactive dashboard for exploring player weather profiles.
+- Produce a reproducible research manuscript.
 
-## Model Sketch 
+## Modeling Framework
 
-Equation of motion for ball velocity v in still air (wind adds relative-velocity term): 
+The unit of observation is a **player-game**: one pitcher's start, or one hitter's game. For player $i$ in game $g$:
 
 ```math
-m \frac{d\mathbf{v}}{dt} = m\mathbf{g}
-- \frac{1}{2} \rho A C_D \lVert \mathbf{v} \rVert \mathbf{v}
-+ \frac{1}{2} \rho A C_L \lVert \mathbf{v} \rVert^2 \frac{\boldsymbol{\omega} \times \mathbf{v}}{\lVert \boldsymbol{\omega} \times \mathbf{v} \rVert}
-+ f_\theta(\mathbf{v}, \boldsymbol{\omega}, \rho)
+y_{ig} = f(\mathbf{x}_{ig}) + \mathbf{w}_g^\top \left( \boldsymbol{\beta} + \mathbf{b}_i \right) + \varepsilon_{ig}
 ```
 
-where: 
-- ρ: air density computed from temperature, pressure, and humidity
-- $C_D, C_L$: drag and lift coefficients, parameterized as functions of speed, spin, and Reynolds number and learned from data
-- $f_θ$: small neural residual (optional), regularized to stay small so physics explains as much as possible
-- Training: integrate from release, compare simulated positions and velocities with tracked ones, and backpropagate through the solver (or use the adjoint method)
+- $y_{ig}$: game-level outcome (e.g., strikeouts in a start, runs allowed, expected wOBA in a game)
+- $\mathbf{x}_{ig}$: baseball context (player quality, opponent, park, season, month, handedness, day/night)
+- $\mathbf{w}_g$: raw weather variables at game time
+- $\boldsymbol{\beta}$: league-wide weather effect
+- $\mathbf{b}_i$: player $i$'s deviation from the league-wide effect. **This is the central quantity of the project.**
+
+The core question "Who is more affected?" becomes: how large is the spread of the $\mathbf{b}_i$, and what explains it?
+
+### Methods to compare
+
+| Method | Role |
+|---|---|
+| Regression with weather × player-trait interactions | Explains *why* certain players are more sensitive |
+| Mixed-effects models with random slopes | Player-specific weather slopes with partial pooling |
+| Bayesian hierarchical models | Full uncertainty on every player's sensitivity |
+| Causal forests and meta-learners | Flexible heterogeneous weather effects as functions of player traits |
+| Double/debiased machine learning | Separates weather effects from park, schedule, and opponent confounding |
+| Gradient boosting with SHAP interaction values | Predictive benchmark and interpretation |
+| Generalized additive models with interactions | Smooth, interpretable effect curves |
 
 ## Data Sources
 
 ### MLB Statcast
 
-- Source: [Baseball Savant](https://baseballsavant.mlb.com/)
-- Acquisition: [Pybaseball](https://github.com/jldbc/pybaseball)
-- Proposed coverage: 2017–2025 MLB regular seasons
+Source: Baseball Savant · Acquisition: pybaseball · Proposed coverage: 2017–2025 regular seasons (with the 2026 season held out as a final test)
 
 | Variable | Description |
 |---|---|
-| Batter ID | Unique player identifier |
-| Pitcher ID | Unique pitcher identifier |
-| Exit velocity | Initial batted-ball speed |
-| Launch angle | Vertical angle of contact |
-| Hit distance | Estimated batted-ball distance |
-| Spray direction | Horizontal direction of contact |
-| Pitch velocity | Initial pitch speed |
-| Pitch type | Pitch classification |
-| Pitch location | Location relative to strike zone |
-| Handedness | Batter and pitcher orientation |
+| Batter ID / Pitcher ID | Unique player identifiers |
+| Game ID and date | Unique game identifier and date |
 | Events | Plate appearance outcomes |
-| Game ID | Unique game identifier |
+| Exit velocity, launch angle | Batted-ball quality |
+| Expected statistics | Expected wOBA and related contact-quality measures |
+| Pitch velocity, spin rate, pitch type | Pitcher characteristics |
+| Handedness | Batter and pitcher orientation |
+
+Pitch-level data will be aggregated to the player-game level.
+
+### Game Metadata
+
+Source: MLB Stats API
+
+- Venue, first-pitch time, day/night
+- Roof type and game-level roof status
 
 ### Meteorological Data
 
-Source: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
+Source: Open-Meteo Historical Weather API
 
 | Variable | Description |
 |---|---|
 | Temperature | Ambient air temperature |
-| Humidity | Relative atmospheric humidity |
-| Pressure | Atmospheric pressure |
-| Wind speed | Atmospheric wind velocity |
-| Wind direction | Direction of airflow |
+| Relative humidity | Atmospheric moisture |
 | Dew point | Atmospheric moisture indicator |
+| Surface pressure | Atmospheric pressure at the ballpark |
+| Wind speed and direction | Atmospheric airflow |
 | Precipitation | Rainfall measurements |
-| Air density | Derived atmospheric density |
-
-### Stadium Metadata
-
-- Geographic coordinates
-- Elevation
-- Field orientation
-- Outfield dimensions
-- Roof configuration and status
-- Park effects
 
 ## Libraries
 
@@ -110,37 +108,33 @@ Source: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/histo
 |---|---|
 | Numerical computing | NumPy, SciPy |
 | Data manipulation | Pandas, Polars |
-| Data acquisition | Requests, Pybaseball |
+| Data acquisition | Requests, pybaseball |
 | Data storage | DuckDB, PyArrow |
-| Atmospheric science | MetPy |
-| Statistical modeling | Statsmodels |
-| Machine learning | Scikit-learn, XGBoost |
-| Deep learning | PyTorch |
+| Statistical modeling | Statsmodels, Bambi |
 | Bayesian inference | PyMC, ArviZ |
-| Data visualization | Matplotlib, Seaborn, Plotly |
-| Model interpretability | SHAP |
+| Causal machine learning | EconML, DoubleML |
+| Machine learning | Scikit-learn, LightGBM / XGBoost |
+| Interpretable models | pyGAM, SHAP |
 | Hyperparameter optimization | Optuna |
 | Experiment tracking | MLflow |
-| Backend development | FastAPI |
-| Dashboard development | Streamlit |
+| Visualization | Matplotlib, Seaborn, Plotly |
+| Dashboard | Streamlit |
 | Software testing | Pytest |
 
 ## Mathematical Foundations
 
-- Ordinary differential equations and numerical integration (Runge–Kutta, adaptive step size, stiffness)
-- Automatic differentiation and the adjoint sensitivity method
-- Classical mechanics and aerodynamics (drag, Magnus effect, Reynolds number)
-- Thermodynamics of moist air (ideal gas law, vapor pressure)
-- Linear algebra and multivariable/vector calculus
-- Optimization (gradient-based training, regularization)
-- Probability, mathematical statistics, and Bayesian inference
+- Linear algebra and multivariable calculus
+- Probability theory and mathematical statistics
+- Regression, generalized linear models, and mixed-effects models
+- Bayesian inference and hierarchical modeling
+- Causal inference (potential outcomes, confounding, heterogeneous treatment effects)
+- Statistical learning theory (generalization, bias–variance, regularization)
+- Optimization
 - Uncertainty quantification
-- Statistical learning theory (generalization, bias–variance)
 
 ## Installation
 
-The following commands are intended for use once the package
-configuration and dependencies have been implemented.
+The following commands are intended for use once the package configuration and dependencies have been implemented.
 
 ```bash
 git clone https://github.com/minhachung/AtmosBall.git
@@ -153,22 +147,16 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-### Running Tests
+## Running Tests
 
 ```bash
 pytest -v
 ```
 
-### Launching Dashboard
+## Launching Dashboard
 
 ```bash
 streamlit run dashboard/app.py
-```
-
-### Launching API
-
-```bash
-uvicorn api.main:app --reload
 ```
 
 ## Research Validity and Limitations
@@ -177,36 +165,28 @@ I understand that there are very many factors in baseball that can change variou
 
 In order to ensure the validity and rigor of my claims, my research will account for:
 
-- **Statcast trajectories are fitted, not raw.** Public pitch data is a smooth fit to the tracking data (ax, ay, az describe one average acceleration per pitch), not the underlying ball-tracking positions. The simulator is therefore trained against a model of the trajectory, and any effect smaller than that fit's resolution cannot be detected.
-- **Identifiability.** Drag, lift, spin efficiency, and ball properties can trade off against each other. Parameters will be checked for identifiability (e.g., profile likelihoods, sensitivity to initialization) before being interpreted.
-- **Unobserved batted-ball spin.** Batted-ball spin is not public, so batted-ball results will be reported with that uncertainty made explicit.
-- **The neural residual must not absorb the physics.** The residual will be regularized and ablated, and its size reported.
-- Temporal leakage, using chronological train/validation/test splits by season
-- Changes in the ball, humidor use, and tracking systems across seasons (e.g., the switch to Hawk-Eye in 2020)
-- Stadium, pitcher, batter, and season effects
+- **Noisy game-level outcomes.** A single game is mostly luck, and a starting pitcher makes only about 30 starts per season. Player-level estimates will be partially pooled and always reported with uncertainty, and players will not be ranked on unstable point estimates.
+- **Real versus apparent differences.** Before identifying *which* players are sensitive, I will test whether between-player differences exceed what chance alone would produce.
+- **Weather entangled with the schedule.** Temperature tracks the month, and particular parks, opponents, and times of day come with particular weather. Park, season, month, opponent, and day/night effects will be controlled.
+- **Correlated weather variables.** Temperature, humidity, pressure, and dew point move together, so individual coefficients can be unstable. Effects will be interpreted with this in mind.
+- **Indoor and retractable-roof stadiums.** Games played under a roof will be excluded from the main analysis and used as a placebo check: outdoor weather should show no effect indoors.
+- Temporal and feature leakage, using chronological train/validation/test splits by season
 - Dependence among observations from the same game
-- Differences between indoor, outdoor, and retractable-roof stadiums
-- Limitations of historical meteorological measurements: gridded reanalysis is not the air inside a stadium
-- Outdoor meteorological measurements may not accurately represent airflow within individual stadiums
-- Parameter uncertainty and small sample sizes for player-level estimates
+- Changes in the ball, humidor use, rules, and tracking systems across seasons
+- Limitations of historical meteorological measurements: gridded weather data is not the exact air inside a stadium
+- Selection effects (e.g., which players face which conditions, and who remains in the lineup)
+- Multiple comparisons across many players
 - Distinctions between predictive association and causation
 
-The research will distinguish between two mechanisms:
-
-1. Environmental effects on the ball's flight (physics, after release or contact).
-2. Environmental effects on the player (velocity, spin, command, and contact quality before release or contact).
-
-The simulator directly models the first. Claims about the second will not be interpreted as causal effects without sufficient supporting evidence.
+Individual weather sensitivity estimates will not be interpreted as causal effects without sufficient supporting evidence.
 
 ## Related Research
 
-- Callahan, C. W., et al. (2023). Global Warming, Home Runs, and the Future of America's Pastime. Bulletin of the American Meteorological Society.
-- Nathan, A. M. The Physics of Baseball (research articles on drag, lift, and trajectory analysis). baseball.physics.illinois.edu
-- Chen, R. T. Q., et al. (2018). Neural Ordinary Differential Equations. NeurIPS.
-- Rackauckas, C., et al. (2020). Universal Differential Equations for Scientific Machine Learning. arXiv:2001.04385.
+- Callahan, C. W., et al. (2023). Global Warming, Home Runs, and the Future of America's Pastime. *Bulletin of the American Meteorological Society*.
+- Wager, S., & Athey, S. (2018). Estimation and Inference of Heterogeneous Treatment Effects using Random Forests. *Journal of the American Statistical Association*.
+- Chernozhukov, V., et al. (2018). Double/Debiased Machine Learning for Treatment and Structural Parameters. *The Econometrics Journal*.
+- Gelman, A., & Hill, J. (2007). *Data Analysis Using Regression and Multilevel/Hierarchical Models*. Cambridge University Press.
 - MLB Baseball Savant
 - Open-Meteo Historical Weather API
 - pybaseball
-- SciPy, PyTorch, torchdiffeq, and PyMC documentation
-
 
