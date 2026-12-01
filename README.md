@@ -38,7 +38,12 @@ Produce a reproducible research manuscript.
 
 Equation of motion for ball velocity v in still air (wind adds relative-velocity term): 
 
-$$m\frac{d\mathbf{v}}{dt} = m\mathbf{g} \;-\; \tfrac{1}{2}\rho A\, C_D\, |\mathbf{v}|\,\mathbf{v} \;+\; \tfrac{1}{2}\rho A\, C_L\, |\mathbf{v}|^2\, \frac{\boldsymbol{\omega}\times\mathbf{v}}{|\boldsymbol{\omega}\times\mathbf{v}|} \;+\; f_\theta(\mathbf{v}, \boldsymbol{\omega}, \rho)$$ 
+```math
+m \frac{d\mathbf{v}}{dt} = m\mathbf{g}
+- \frac{1}{2} \rho A C_D \lVert \mathbf{v} \rVert \mathbf{v}
++ \frac{1}{2} \rho A C_L \lVert \mathbf{v} \rVert^2 \frac{\boldsymbol{\omega} \times \mathbf{v}}{\lVert \boldsymbol{\omega} \times \mathbf{v} \rVert}
++ f_\theta(\mathbf{v}, \boldsymbol{\omega}, \rho)
+```
 
 where: 
 - ρ: air density computed from temperature, pressure, and humidity
