@@ -80,7 +80,7 @@ For count outcomes such as strikeouts, we use a negative binomial likelihood wit
 y_{ig} \sim \text{NegBinomial}\big(\mu_{ig},\,\phi\big),\qquad \log \mu_{ig} = \log E_{ig} + \eta_{ig}, \qquad (1)
 ```
 
-with $\mathbb{E}[y_{ig}] = \mu_{ig}$ and $\operatorname{Var}(y_{ig}) = \mu_{ig} + \mu_{ig}^2/\phi$. The negative binomial arises as a Poisson distribution whose rate is multiplied by a Gamma-distributed factor with mean one and variance $1/\phi$, capturing game-to-game volatility beyond Poisson variation. Under the log link, coefficients are interpreted as approximate proportional changes in the rate per unit of the (standardized) covariate. For rate outcomes averaged over $E_{ig}$ events, we use $y_{ig} \sim \mathcal{N}\big(\eta_{ig},\, \sigma^2/E_{ig}\big)$.
+with $\mathbb{E}[y_{ig}] = \mu_{ig}$ and $\mathrm{Var}(y_{ig}) = \mu_{ig} + \mu_{ig}^2/\phi$. The negative binomial arises as a Poisson distribution whose rate is multiplied by a Gamma-distributed factor with mean one and variance $1/\phi$, capturing game-to-game volatility beyond Poisson variation. Under the log link, coefficients are interpreted as approximate proportional changes in the rate per unit of the (standardized) covariate. For rate outcomes averaged over $E_{ig}$ events, we use $y_{ig} \sim \mathcal{N}\big(\eta_{ig},\, \sigma^2/E_{ig}\big)$.
 
 ### 3.2 Linear predictor
 
@@ -104,7 +104,7 @@ In the extended specification, player traits shift the mean sensitivity:
 \mathbf{b}_i = \Gamma\mathbf{z}_i + \mathbf{u}_i,\qquad \mathbf{u}_i\sim\mathcal{N}(\mathbf{0},\Sigma_u), \qquad (4)
 ```
 
-so that $\operatorname{Var}(\mathbf{b}_i) = \Gamma\Sigma_z\Gamma^\top + \Sigma_u$, where $\Sigma_z$ is the covariance of traits across players. For a single weather variable with trait coefficient vector $\boldsymbol\gamma$, the share of heterogeneity explained by traits is
+so that $\mathrm{Var}(\mathbf{b}_i) = \Gamma\Sigma_z\Gamma^\top + \Sigma_u$, where $\Sigma_z$ is the covariance of traits across players. For a single weather variable with trait coefficient vector $\boldsymbol\gamma$, the share of heterogeneity explained by traits is
 
 ```math
 R^2_{\text{traits}} = \frac{\boldsymbol\gamma^\top\Sigma_z\boldsymbol\gamma}{\boldsymbol\gamma^\top\Sigma_z\boldsymbol\gamma + \tau_u^2},
@@ -117,7 +117,7 @@ which inherits a full posterior distribution from $\boldsymbol\gamma$ and $\tau_
 With $p>1$ weather variables, the covariance of player deviations is decomposed into scales and a correlation matrix,
 
 ```math
-\Sigma_u = \operatorname{diag}(\boldsymbol\tau)\,\Omega\,\operatorname{diag}(\boldsymbol\tau),\qquad \Omega\sim\text{LKJ}(\nu),
+\Sigma_u = \mathrm{diag}(\boldsymbol\tau)\,\Omega\,\mathrm{diag}(\boldsymbol\tau),\qquad \Omega\sim\text{LKJ}(\nu),
 ```
 
 using the LKJ distribution on correlation matrices (Lewandowski, Kurowicka, and Joe 2009), whose density is proportional to $\det(\Omega)^{\nu-1}$. Because temperature, humidity, and pressure covary across games, the model is first fit with a single weather variable, and additional variables are added only when their effects are separately identified.
@@ -138,13 +138,13 @@ The behavior of the model is clarified by the normal–normal special case (Gelm
 b_i \mid \hat b_i \sim \mathcal{N}\big(w_i\hat b_i,\; w_i s_i^2\big),\qquad w_i = \frac{\tau^2}{\tau^2 + s_i^2}\in(0,1). \qquad (5)
 ```
 
-Each player’s estimate is shrunk toward the league mean by a reliability weight $w_i$. For a linear weather effect, $s_i^2 \approx \sigma^2/(n_i\,\widehat{\operatorname{Var}}_i(\mathbf{w}))$, where $n_i$ is the number of games and $\widehat{\operatorname{Var}}_i(\mathbf{w})$ is the variance of weather across player $i$’s games, so that
+Each player’s estimate is shrunk toward the league mean by a reliability weight $w_i$. For a linear weather effect, $s_i^2 \approx \sigma^2/(n_i\,\widehat{\mathrm{Var}}_i(\mathbf{w}))$, where $n_i$ is the number of games and $\widehat{\mathrm{Var}}_i(\mathbf{w})$ is the variance of weather across player $i$’s games, so that
 
 ```math
-w_i = \frac{n_i \widehat{\operatorname{Var}}_i(\mathbf{w})}{n_i \widehat{\operatorname{Var}}_i(\mathbf{w}) + k},\qquad k = \frac{\sigma^2}{\tau^2}.
+w_i = \frac{n_i \widehat{\mathrm{Var}}_i(\mathbf{w})}{n_i \widehat{\mathrm{Var}}_i(\mathbf{w}) + k},\qquad k = \frac{\sigma^2}{\tau^2}.
 ```
 
-Two consequences guide interpretation. First, the information about a player’s weather sensitivity depends not only on how many games he has played but on how much the weather varied across them; players with stable home climates, or who play mostly under roofs, are weakly identified. Second, conditioning on month or park-month effects reduces $\widehat{\operatorname{Var}}_i(\mathbf{w})$ to within-month variation, so stronger control of schedule confounding is purchased at the cost of more shrinkage.
+Two consequences guide interpretation. First, the information about a player’s weather sensitivity depends not only on how many games he has played but on how much the weather varied across them; players with stable home climates, or who play mostly under roofs, are weakly identified. Second, conditioning on month or park-month effects reduces $\widehat{\mathrm{Var}}_i(\mathbf{w})$ to within-month variation, so stronger control of schedule confounding is purchased at the cost of more shrinkage.
 
 Integrating out $b_i$ gives the marginal distribution $\hat b_i\sim\mathcal{N}(0,\tau^2+s_i^2)$: the observed spread of raw estimates equals true heterogeneity plus noise. This is the mechanism by which the data inform $\tau$, and the reason a posterior for $\tau$ concentrated near zero is the correct conclusion when raw estimates are no more dispersed than noise alone predicts.
 
@@ -156,7 +156,7 @@ The model is implemented in PyMC (Abril-Pla et al. 2023) and fit with the No-U-T
 b_i = \tau\,\xi_i,\qquad \xi_i\sim\mathcal{N}(0,1),
 ```
 
-which is equivalent in distribution to Equation (3) but decouples the sampled variables. In the multivariate case, $\mathbf{b}_i = \operatorname{diag}(\boldsymbol\tau)L_\Omega\boldsymbol\xi_i$, where $L_\Omega$ is the Cholesky factor of $\Omega$.
+which is equivalent in distribution to Equation (3) but decouples the sampled variables. In the multivariate case, $\mathbf{b}_i = \mathrm{diag}(\boldsymbol\tau)L_\Omega\boldsymbol\xi_i$, where $L_\Omega$ is the Cholesky factor of $\Omega$.
 
 Convergence is assessed with the rank-normalized $\widehat R$ and effective sample sizes of Vehtari et al. (2021), together with the absence of divergent transitions, computed with ArviZ (Kumar et al. 2019). During model development, Pathfinder (L. Zhang et al. 2022), a quasi-Newton variational method, is used for fast approximate fits and to initialize the sampler. Final results are based on full MCMC.
 
