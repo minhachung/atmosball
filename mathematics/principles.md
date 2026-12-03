@@ -201,51 +201,55 @@ The hierarchical model imposes a structure chosen in advance: linear (or smooth)
 
 ### 8.1 Model
 
-We use gradient-boosted decision trees (Friedman 2001), implemented in LightGBM (Ke et al. 2017). A boosted model is an additive ensemble of $M$ regression trees,
+We use gradient-boosted decision trees (Friedman 2001), implemented in LightGBM (Ke et al. 2017). A boosted model is an additive ensemble of $`M`$ regression trees,
 
 ```math
-F(\mathbf{v}) = \sum_{m=1}^{M}\nu\, h_m(\mathbf{v}),
+F(\mathbf{v}) = \sum_{m=1}^{M} \nu \, h_m(\mathbf{v}),
 ```
 
- · MD
+where each tree $`h_m`$ is fit to the negative gradient of the loss at the current prediction and $`\nu`$ is a learning rate. The input $`\mathbf{v}_{ig}`$ contains the same information available to the hierarchical model: context $`\mathbf{x}_{ig}`$, park and season, player traits $`\mathbf{z}_i`$, a player identifier, and (in the weather-aware version) $`\mathbf{w}_g`$. For count outcomes the model uses a Poisson objective on the log scale with $`\log E_{ig}`$ supplied as a fixed offset (initial score), so that
 
-where each tree $h_m$ is fit to the negative gradient of the loss at the current prediction and $\nu$ is a learning rate. The input $\mathbf{v}_{ig}$ contains the same information available to the hierarchical model: context $\mathbf{x}_{ig}$, park and season, player traits $\mathbf{z}_i$, a player identifier, and (in the weather-aware version) $\mathbf{w}_g$. For count outcomes the model uses a Poisson objective on the log scale with $\log E_{ig}$ supplied as a fixed offset (initial score), so that
+```math
+\hat{\mu}_{ig} = E_{ig} \, \exp\{F(\mathbf{v}_{ig})\}
+```
 
-$$\hat{\mu}_{ig} = E_{ig}\,\exp\{F(\mathbf{v}_{ig})\}$$
-
-mirrors Equation (1). A negative binomial dispersion parameter is then estimated on the training data by maximum likelihood with $\hat{\mu}_{ig}$ held fixed, giving a full predictive distribution comparable with the hierarchical model's.
+mirrors Equation (1). A negative binomial dispersion parameter is then estimated on the training data by maximum likelihood with $`\hat{\mu}_{ig}`$ held fixed, giving a full predictive distribution comparable with the hierarchical model's.
 
 Hyperparameters (number of trees, learning rate, tree depth, minimum leaf size, regularization) are tuned with Optuna (Akiba et al. 2019) using the validation season only, under the same chronological splits as Section 6. No hyperparameter is chosen using the held-out test season.
 
-8.2 Q1: the predictive value of weather
+### 8.2 Q1: the predictive value of weather
 
-Two otherwise identical models are trained: $F_{\mathrm{base}}$ without weather features and $F_{\mathrm{wx}}$ with them. Predictive performance on held-out seasons is measured with the logarithmic score, a strictly proper scoring rule (Gneiting and Raftery 2007), and with Poisson deviance and calibration curves. The quantity of interest is the improvement
+Two otherwise identical models are trained: $`F_{\mathrm{base}}`$ without weather features and $`F_{\mathrm{wx}}`$ with them. Predictive performance on held-out seasons is measured with the logarithmic score, a strictly proper scoring rule (Gneiting and Raftery 2007), and with Poisson deviance and calibration curves. The quantity of interest is the improvement
 
-$$\Delta = \frac{1}{n} \sum_{(i,g) \in \mathrm{test}} \Big[ \log p_{\mathrm{wx}}(y_{ig}) - \log p_{\mathrm{base}}(y_{ig}) \Big],$$
+```math
+\Delta = \frac{1}{n} \sum_{(i,g) \in \mathrm{test}} \Big[ \log p_{\mathrm{wx}}(y_{ig}) - \log p_{\mathrm{base}}(y_{ig}) \Big],
+```
 
-with a confidence interval from a bootstrap that resamples whole games, respecting within-game dependence. The same comparison is made between the hierarchical model with and without player-specific weather slopes, and between the hierarchical model and $F_{\mathrm{wx}}$, so that all models are ranked on a common scale.
+with a confidence interval from a bootstrap that resamples whole games, respecting within-game dependence. The same comparison is made between the hierarchical model with and without player-specific weather slopes, and between the hierarchical model and $`F_{\mathrm{wx}}`$, so that all models are ranked on a common scale.
 
-8.3 Q2: machine-learned player sensitivities
+### 8.3 Q2: machine-learned player sensitivities
 
-A tree ensemble has no parameter $b_i$, but a player-level weather sensitivity can be read from it by finite differences. For each test-set player-game, perturb temperature by $\pm\delta$ (in standardized units) and average the change in the predicted log rate over that player's games:
+A tree ensemble has no parameter $`b_i`$, but a player-level weather sensitivity can be read from it by finite differences. For each test-set player-game, perturb temperature by $`\pm\delta`$ (in standardized units) and average the change in the predicted log rate over that player's games:
 
-$$\hat{s}_i^{\mathrm{ML}} = \frac{1}{n_i} \sum_{g} \frac{\log \hat{\mu}_{ig}(T_g + \delta) - \log \hat{\mu}_{ig}(T_g - \delta)}{2\delta}.$$
+```math
+\hat{s}_i^{\mathrm{ML}} = \frac{1}{n_i} \sum_{g} \frac{\log \hat{\mu}_{ig}(T_g + \delta) - \log \hat{\mu}_{ig}(T_g - \delta)}{2\delta}.
+```
 
-This is on the same scale as $\beta + b_i$ in the hierarchical model. Two comparisons follow:
+This is on the same scale as $`\beta + b_i`$ in the hierarchical model. Two comparisons follow:
 
-Agreement on individuals. The rank correlation between $\hat{s}_i^{\mathrm{ML}}$ and the posterior means of $\beta + b_i$, with a bootstrap interval. Because $\hat{s}_i^{\mathrm{ML}}$ is not shrunk, disagreement concentrated among low-sample players is expected; disagreement among high-sample players is informative.
+**Agreement on individuals.** The rank correlation between $`\hat{s}_i^{\mathrm{ML}}`$ and the posterior means of $`\beta + b_i`$, with a bootstrap interval. Because $`\hat{s}_i^{\mathrm{ML}}`$ is not shrunk, disagreement concentrated among low-sample players is expected; disagreement among high-sample players is informative.
 
-Agreement on drivers. SHAP interaction values for tree ensembles (Lundberg and Lee 2017; Lundberg et al. 2020) decompose each prediction into contributions from individual features and from pairs of features. The interaction between temperature and each player trait is compared with the trait coefficients $\Gamma$ of Equation (4). Because weather variables are correlated with each other and with month, global effect curves are summarized with accumulated local effects (Apley and Zhu 2020), which remain valid under correlated features, rather than with partial dependence plots.
+**Agreement on drivers.** SHAP interaction values for tree ensembles (Lundberg and Lee 2017; Lundberg et al. 2020) decompose each prediction into contributions from individual features and from pairs of features. The interaction between temperature and each player trait is compared with the trait coefficients $`\Gamma`$ of Equation (4). Because weather variables are correlated with each other and with month, global effect curves are summarized with accumulated local effects (Apley and Zhu 2020), which remain valid under correlated features, rather than with partial dependence plots.
 
-Finally, $\hat{s}_i^{\mathrm{ML}}$ (or its trait-level counterpart) serves as the machine-learning proxy in the generic inference procedure of Chernozhukov et al. (2025) (Section 7), which tests whether the heterogeneity the boosted model predicts is present in held-out data.
+Finally, $`\hat{s}_i^{\mathrm{ML}}`$ (or its trait-level counterpart) serves as the machine-learning proxy in the generic inference procedure of Chernozhukov et al. (2025) (Section 7), which tests whether the heterogeneity the boosted model predicts is present in held-out data.
 
-8.4 Interpretation
+### 8.4 Interpretation
 
 The two tracks answer the same question with opposite philosophies: the hierarchical model is structured, pooled, and uncertainty-aware; the boosted model is flexible, unpooled, and judged by prediction. Agreement between them is strong evidence that the heterogeneity (or its absence) is not an artifact of either approach. Disagreement indicates either that the hierarchical model's structure is too restrictive, which would motivate the nonlinear extension, or that the boosted model is fitting noise in small player samples. Neither model's player-level sensitivities are interpreted causally beyond the identifying assumption of Section 2.
 
-9. Limitations
+## 9. Limitations
 
-Gridded reanalysis weather approximates, but does not equal, conditions inside a stadium. Game-level outcomes are noisy, so player-level estimates will often be weakly informative even with partial pooling. Rule changes, ball changes, and tracking-system changes across seasons may alter the relationship between weather and outcomes. Finally, the $b_i$ are associations conditional on the included covariates; their causal interpretation rests on the identifying assumption above.
+Gridded reanalysis weather approximates, but does not equal, conditions inside a stadium. Game-level outcomes are noisy, so player-level estimates will often be weakly informative even with partial pooling. Rule changes, ball changes, and tracking-system changes across seasons may alter the relationship between weather and outcomes. Finally, the $`b_i`$ are associations conditional on the included covariates; their causal interpretation rests on the identifying assumption above.
 
 ## 10. Implementation summary
 
