@@ -1,1 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
 
+[project]
+name = "atmosball"
+version = "0.1.0"
+description = "Player-specific weather sensitivity in MLB"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "pyarrow",
+    "duckdb",
+    "pyyaml",
+    "requests",
+    "pybaseball",
+    "pymc>=5.10",
+    "arviz",
+    "lightgbm",
+    "optuna",
+    "shap",
+    "econml",
+    "scikit-learn",
+    "matplotlib",
+    "mlflow",
+    "streamlit",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs MCMC; skip with -m 'not slow'"]
+
+[tool.ruff]
+line-length = 100
