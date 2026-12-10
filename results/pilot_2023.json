@@ -1,0 +1,141 @@
+{
+  "season": 2023,
+  "cells": 15402,
+  "pitchers": 241,
+  "pitcher_pitches": 772,
+  "indoor_share_of_cells": 0.18296325152577586,
+  "sd_d_within": 0.021375186102008534,
+  "sd_d_between": 0.03786177266787191,
+  "movement": {
+    "ivb": {
+      "outdoor": {
+        "n_cells": 8288,
+        "n_pitcher_pitches": 501,
+        "coef": {
+          "d_within": 1.3403281167198506,
+          "d_between": 1.1877564936831724,
+          "log_spin": 0.529498006292098,
+          "log_velo": 0.4572464239939424
+        },
+        "se": {
+          "d_within": 0.05790612371279842,
+          "d_between": 0.04940930618384822,
+          "log_spin": 0.06954572237435033,
+          "log_velo": 0.19889031653212152
+        }
+      },
+      "indoor_placebo": {
+        "n_cells": 902,
+        "n_pitcher_pitches": 95,
+        "coef": {
+          "d_within": 0.2354087856388228,
+          "d_between": 0.6540399428696165,
+          "log_spin": 0.6997562324264953,
+          "log_velo": 0.06537272193296483
+        },
+        "se": {
+          "d_within": 0.14054400553629215,
+          "d_between": 0.21883102839013266,
+          "log_spin": 0.20960672072495437,
+          "log_velo": 0.5544399049215936
+        }
+      }
+    },
+    "hb": {
+      "outdoor": {
+        "n_cells": 8374,
+        "n_pitcher_pitches": 500,
+        "coef": {
+          "d_within": 1.172012658190164,
+          "d_between": 1.301989835605951,
+          "log_spin": 0.7186280894678128,
+          "log_velo": -0.9589593054702199
+        },
+        "se": {
+          "d_within": 0.08049004123584848,
+          "d_between": 0.054410985837000714,
+          "log_spin": 0.056419967056347296,
+          "log_velo": 0.19062684480099898
+        }
+      },
+      "indoor_placebo": {
+        "n_cells": 966,
+        "n_pitcher_pitches": 102,
+        "coef": {
+          "d_within": 0.49861303076050567,
+          "d_between": 1.0522672439290737,
+          "log_spin": 1.1165795336637887,
+          "log_velo": -1.7436407024306244
+        },
+        "se": {
+          "d_within": 0.14520279382991977,
+          "d_between": 0.4407157606832347,
+          "log_spin": 0.15736662077057845,
+          "log_velo": 0.4844451815656947
+        }
+      }
+    }
+  },
+  "whiffs": {
+    "all": {
+      "n_cells": 12482,
+      "n_pitcher_pitches": 753,
+      "coef": {
+        "d_within": -0.025546675611506624,
+        "d_between": -0.021304074128557872
+      },
+      "se": {
+        "d_within": 0.062304252939492204,
+        "d_between": 0.0346187905584259
+      }
+    },
+    "FF": {
+      "n_cells": 3160,
+      "n_pitcher_pitches": 198,
+      "coef": {
+        "d_within": 0.1492240298273349,
+        "d_between": 0.06079096250725295
+      },
+      "se": {
+        "d_within": 0.09122939381685166,
+        "d_between": 0.05813356953503561
+      },
+      "mean_whiff_rate": 0.1825353218210361
+    },
+    "SL": {
+      "n_cells": 1757,
+      "n_pitcher_pitches": 111,
+      "coef": {
+        "d_within": -0.588116437041562,
+        "d_between": -0.006161948354531172
+      },
+      "se": {
+        "d_within": 0.17314418555472819,
+        "d_between": 0.0943692676591789
+      },
+      "mean_whiff_rate": 0.31760866340305594
+    }
+  },
+  "arm": {
+    "velo": {
+      "n_cells": 12530,
+      "n_pitcher_pitches": 754,
+      "coef": {
+        "temp_within_c": 0.020657129205056256
+      },
+      "se": {
+        "temp_within_c": 0.0023121639415475148
+      }
+    },
+    "spin": {
+      "n_cells": 12530,
+      "n_pitcher_pitches": 754,
+      "coef": {
+        "temp_within_c": 0.17146294112770716
+      },
+      "se": {
+        "temp_within_c": 0.16443271380846852
+      }
+    }
+  }
+}
