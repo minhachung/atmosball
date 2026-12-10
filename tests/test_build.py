@@ -25,6 +25,7 @@ def _pitches(game_pk, pitcher, n, ivb_ft):
         "pfx_x": -0.5, "pfx_z": ivb_ft, "hb_in": -6.0, "ivb_in": ivb_ft * 12,
         "release_speed": 94.0, "release_spin_rate": 2300.0,
         "is_swing": np.arange(n) % 2 == 0, "is_whiff": np.arange(n) % 4 == 0,
+        "stand": "R", "p_throws": "R", "home_team": "AAA", "away_team": "BBB",
     })
 
 
@@ -44,3 +45,6 @@ def test_build_cells_aggregates_and_splits_density():
     # One game per park, so all density variation is between parks.
     assert np.allclose(cells["d_within"], 0.0)
     assert np.isclose(cells["d_between"].sum(), 0.0)
+    # Top of the inning means the pitcher is at home and the away team bats.
+    assert (cells["home"] == 1.0).all() and (cells["bat_team"] == "BBB").all()
+    assert (cells["same_hand"] == 1.0).all()

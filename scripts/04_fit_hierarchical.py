@@ -21,8 +21,8 @@ import pandas as pd
 
 from atmosball.models import hierarchical as h
 
-SUMMARY_VARS = ["beta_within", "beta_between", "gamma", "sigma_b", "sigma_pp", "sigma_pps",
-                "sigma_park", "sigma_km"]
+SUMMARY_VARS = ["beta_within", "beta_between", "gamma", "theta", "sigma_b", "sigma_pp",
+                "sigma_pps", "sigma_park", "sigma_km", "sigma_pppark", "alpha"]
 
 
 def summarize(idata, d: h.Design, extra: list[str] | None = None) -> dict:
@@ -30,7 +30,7 @@ def summarize(idata, d: h.Design, extra: list[str] | None = None) -> dict:
     names = SUMMARY_VARS + (extra or [])
     rhat, ess = az.rhat(idata, var_names=names), az.ess(idata, var_names=names)
     labels = {"beta_within": d.pitch_types, "beta_between": d.pitch_types,
-              "gamma": d.trait_names}
+              "alpha": d.pitch_types, "gamma": d.trait_names, "theta": d.control_names}
     out = {}
     for var in names:
         x = idata.posterior[var].to_numpy()
@@ -51,7 +51,7 @@ def simulate_whiffs(d: h.Design, sigma_b: float, rng: np.random.Generator) -> np
     base = df.groupby("pps_key")[["whiffs", "swings"]].transform("sum")
     p0 = ((base["whiffs"] + 5) / (base["swings"] + 20)).to_numpy()
     b = rng.normal(0, sigma_b, len(d.pp_k))
-    eta = np.log(p0 / (1 - p0)) + (d.d_within + d.d_between) * b[d.pp]
+    eta = np.log(p0 / (1 - p0)) + d.d_within * b[d.pp]
     return rng.binomial(df["swings"].to_numpy(), 1 / (1 + np.exp(-eta)))
 
 
@@ -71,6 +71,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stages", nargs="+", default=["sim", "movement", "whiff", "perm"])
     ap.add_argument("--cells", type=Path, default=Path("data/processed/cells.parquet"))
+    ap.add_argument("--seasons", type=int, nargs="+", default=[2020, 2021, 2022, 2023])
     ap.add_argument("--out", type=Path, default=Path("results"))
     ap.add_argument("--draws", type=int, default=500)
     ap.add_argument("--perms", type=int, default=8)
@@ -78,6 +79,7 @@ def main() -> None:
     args = ap.parse_args()
 
     cells = pd.read_parquet(args.cells)
+    cells = cells[cells["season"].isin(args.seasons)]
     if cells["season"].max() >= 2026:
         raise SystemExit("2026 is the locked test season.")
     d = h.make_design(cells)
