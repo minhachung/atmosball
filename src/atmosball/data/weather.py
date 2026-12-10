@@ -32,7 +32,7 @@ def air_density(temp_c, pressure_hpa, rel_humidity_pct):
 
 
 def fetch_hourly(lat: float, lon: float, elevation_m: float | None, start: str, end: str,
-                 retries: int = 4) -> pd.DataFrame:
+                 retries: int = 7) -> pd.DataFrame:
     """Hourly weather at a point, in UTC. Pressure is adjusted to ``elevation_m``."""
     params = {
         "latitude": lat, "longitude": lon, "start_date": start, "end_date": end,
@@ -48,7 +48,7 @@ def fetch_hourly(lat: float, lon: float, elevation_m: float | None, start: str, 
         except Exception:
             if attempt == retries - 1:
                 raise
-            time.sleep(2 ** (attempt + 1))
+            time.sleep(min(60, 3 * 2 ** attempt))
     df = pd.DataFrame(r.json()["hourly"])
     df["time"] = pd.to_datetime(df["time"], utc=True)
     return df
@@ -68,7 +68,7 @@ def weather_for_games(games: pd.DataFrame, start: str, end: str) -> pd.DataFrame
         matched = hourly.reindex(nearest).reset_index(drop=True)
         matched.insert(0, "game_pk", g["game_pk"].to_numpy())
         out.append(matched)
-        time.sleep(0.3)
+        time.sleep(1.0)
     wx = pd.concat(out, ignore_index=True)
     wx["air_density"] = air_density(
         wx["temperature_2m"], wx["surface_pressure"], wx["relative_humidity_2m"]
