@@ -14,6 +14,9 @@ data/processed/*
 # --- Generated outputs ---
 results/*
 !results/*.json
+!results/*/
+!results/*/*.json
+!results/*/*.csv
 !results/*.csv
 !results/README.md
 mlruns/

@@ -1,0 +1,124 @@
+{
+  "seasons": [
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "cells": 39786,
+  "pitcher_pitches": 1176,
+  "pitchers": 325,
+  "pitch_types": [
+    "CH",
+    "CU",
+    "FC",
+    "FF",
+    "FS",
+    "KC",
+    "SI",
+    "SL",
+    "ST"
+  ],
+  "runs": [
+    {
+      "perm": 0,
+      "sigma_b_mean": 0.19786422795644526,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 1,
+      "sigma_b_mean": 0.17585512354799676,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 2,
+      "sigma_b_mean": 0.1468486432487865,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 3,
+      "sigma_b_mean": 0.1749848651520549,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 4,
+      "sigma_b_mean": 0.20607653071870102,
+      "n_excluding_zero": 4
+    },
+    {
+      "perm": 5,
+      "sigma_b_mean": 0.1901249057750425,
+      "n_excluding_zero": 1
+    },
+    {
+      "perm": 6,
+      "sigma_b_mean": 0.1872853296247177,
+      "n_excluding_zero": 1
+    },
+    {
+      "perm": 7,
+      "sigma_b_mean": 0.20196054102374786,
+      "n_excluding_zero": 1
+    },
+    {
+      "perm": 8,
+      "sigma_b_mean": 0.20758891666778567,
+      "n_excluding_zero": 1
+    },
+    {
+      "perm": 9,
+      "sigma_b_mean": 0.15145076645249084,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 10,
+      "sigma_b_mean": 0.1476692677251824,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 11,
+      "sigma_b_mean": 0.1685205172388885,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 12,
+      "sigma_b_mean": 0.15330168477582878,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 13,
+      "sigma_b_mean": 0.21655826519443394,
+      "n_excluding_zero": 2
+    },
+    {
+      "perm": 14,
+      "sigma_b_mean": 0.1886465780192546,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 15,
+      "sigma_b_mean": 0.1924633864829895,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 16,
+      "sigma_b_mean": 0.19642813522581873,
+      "n_excluding_zero": 1
+    },
+    {
+      "perm": 17,
+      "sigma_b_mean": 0.17395755594706186,
+      "n_excluding_zero": 0
+    },
+    {
+      "perm": 18,
+      "sigma_b_mean": 0.21092478526254474,
+      "n_excluding_zero": 1
+    },
+    {
+      "perm": 19,
+      "sigma_b_mean": 0.14494054978830423,
+      "n_excluding_zero": 0
+    }
+  ]
+}

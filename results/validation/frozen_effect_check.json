@@ -1,0 +1,86 @@
+{
+  "frozen_seasons": [
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "validation_seasons": [
+    2024,
+    2025
+  ],
+  "groups": {
+    "fastballs_and_changeup (FF, SI, CH)": {
+      "cells": 14272,
+      "swings": 175031,
+      "games": 3996,
+      "lambda": 0.5722263891942924,
+      "lambda_se": 0.19489490630686507,
+      "sd_delta": 0.04063550529995209,
+      "loglik_gain": 2.859308436899825,
+      "loglik_gain_lo90": -10.299992007384656,
+      "loglik_gain_hi90": 16.079582459315,
+      "share_boot_gain_positive": 0.645
+    },
+    "four_seam (FF)": {
+      "cells": 6526,
+      "swings": 102050,
+      "games": 3880,
+      "lambda": 0.27883596562006785,
+      "lambda_se": 0.24540463041187255,
+      "sd_delta": 0.04205313736740251,
+      "loglik_gain": -5.35029489123739,
+      "loglik_gain_lo90": -14.940061319203537,
+      "loglik_gain_hi90": 4.535388208002685,
+      "share_boot_gain_positive": 0.186
+    },
+    "sinker (SI)": {
+      "cells": 4022,
+      "swings": 39965,
+      "games": 3014,
+      "lambda": 0.8631413333041408,
+      "lambda_se": 0.43880780179991413,
+      "sd_delta": 0.04204066014992069,
+      "loglik_gain": 2.267529713762666,
+      "loglik_gain_lo90": -1.8245082764554512,
+      "loglik_gain_hi90": 6.885285520747547,
+      "share_boot_gain_positive": 0.793
+    },
+    "changeup (CH)": {
+      "cells": 3724,
+      "swings": 33016,
+      "games": 2869,
+      "lambda": 1.2011224873458246,
+      "lambda_se": 0.3985331580458304,
+      "sd_delta": 0.036347281411632834,
+      "loglik_gain": 5.942073614374548,
+      "loglik_gain_lo90": 0.44870333709687343,
+      "loglik_gain_hi90": 11.326106616465609,
+      "share_boot_gain_positive": 0.965
+    },
+    "breaking (CU, KC, SL, ST)": {
+      "cells": 8992,
+      "swings": 75408,
+      "games": 3851,
+      "lambda": 0.5170167584614254,
+      "lambda_se": 0.256828794481134,
+      "sd_delta": 0.0325143919240639,
+      "loglik_gain": 0.25047737472912623,
+      "loglik_gain_lo90": -6.909711644304103,
+      "loglik_gain_hi90": 6.795192155316363,
+      "share_boot_gain_positive": 0.516
+    },
+    "all pitch types": {
+      "cells": 26745,
+      "swings": 282832,
+      "games": 3999,
+      "lambda": 0.43807335103961365,
+      "lambda_se": 0.14833688128588607,
+      "sd_delta": 0.03724199967474129,
+      "loglik_gain": -3.907220495878022,
+      "loglik_gain_lo90": -19.062599924312526,
+      "loglik_gain_hi90": 10.937037358021772,
+      "share_boot_gain_positive": 0.334
+    }
+  }
+}

@@ -19,6 +19,15 @@ def starters(pitches: pd.DataFrame) -> pd.DataFrame:
     return first[["game_pk", "pitcher"]].assign(is_starter=True)
 
 
+def opponent_whiff(pitches: pd.DataFrame) -> pd.DataFrame:
+    """Each batting team's whiffs per swing over the season, standardized across teams."""
+    top = pitches["inning_topbot"].eq("Top")
+    bat_team = np.where(top, pitches["away_team"], pitches["home_team"])
+    tot = pitches.assign(bat_team=bat_team).groupby("bat_team")[["is_whiff", "is_swing"]].sum()
+    rate = tot["is_whiff"] / tot["is_swing"]
+    return ((rate - rate.mean()) / rate.std()).rename("opp_whiff_z").reset_index()
+
+
 def build_cells(pitches: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
     """Aggregate starters' pitches to pitcher-game-pitch-type cells and attach weather.
 
@@ -29,6 +38,14 @@ def build_cells(pitches: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
     p = pitches.merge(starters(pitches), on=["game_pk", "pitcher"], how="inner")
     p = p.dropna(subset=["pitch_type", "pfx_x", "pfx_z", "release_speed", "release_spin_rate"])
     p = p[~p["pitch_type"].isin(["PO", "IN", "EP", "FA", "CS", "KN", "SC", "FO"])]
+
+    # Context: is the pitcher at home, who is batting, and same-handed matchups.
+    top = p["inning_topbot"].eq("Top")
+    p = p.assign(
+        home=top.astype(float),
+        bat_team=np.where(top, p["away_team"], p["home_team"]),
+        same_hand=(p["stand"] == p["p_throws"]).astype(float),
+    )
 
     cells = (
         p.groupby(["pitcher", "game_pk", "pitch_type"])
@@ -41,10 +58,15 @@ def build_cells(pitches: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
             spin=("release_spin_rate", "mean"),
             swings=("is_swing", "sum"),
             whiffs=("is_whiff", "sum"),
+            home=("home", "first"),
+            bat_team=("bat_team", "first"),
+            same_hand=("same_hand", "mean"),
         )
         .reset_index()
     )
     cells = cells[cells["n"] >= MIN_PITCHES_CELL]
+
+    cells = cells.merge(opponent_whiff(pitches), on="bat_team", how="left")
 
     key = ["pitcher", "pitch_type"]
     w = cells["n"]

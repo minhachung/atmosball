@@ -1,7 +1,9 @@
 """Hierarchical models for whiffs and pitch movement against air density.
 
 Density enters per 10% change: ``d10 = log_density_part / log(1.1)``. Each pitcher-pitch
-has its own deviation ``b`` from the league slope, partly predicted by traits.
+has its own deviation ``b`` from the league slope on within-park density, partly predicted
+by traits. Between-park density has a league slope only; pitcher-specific differences
+between parks go to a pitcher-pitch-by-park effect, so they cannot pass as sensitivity.
 """
 
 from __future__ import annotations
@@ -27,6 +29,9 @@ class Design:
     pps: np.ndarray  # pitcher-pitch-season of each cell
     park: np.ndarray
     km: np.ndarray  # pitch type by month
+    pppark: np.ndarray  # pitcher-pitch by park
+    controls: np.ndarray  # home, same-handed share (centred), opponent whiff tendency
+    control_names: list[str]
     pp_k: np.ndarray  # pitch type of each pitcher-pitch
     z: np.ndarray  # traits of each pitcher-pitch, standardized within pitch type
     trait_names: list[str]
@@ -35,11 +40,13 @@ class Design:
     n_pps: int
     n_park: int
     n_km: int
+    n_pppark: int
 
 
 def make_design(cells: pd.DataFrame, min_cells: int = 8) -> Design:
     """Prepare model inputs from outdoor cells. Drops pitcher-pitches with few games."""
-    df = cells[~cells["indoor"]].dropna(subset=["d_within", "d_between"]).copy()
+    need = ["d_within", "d_between", "home", "same_hand", "opp_whiff_z"]
+    df = cells[~cells["indoor"]].dropna(subset=need).copy()
     df["pp_key"] = df["pitcher"].astype(str) + "_" + df["pitch_type"]
     df = df[df.groupby("pp_key")["game_pk"].transform("nunique") >= min_cells]
     type_cells = df.groupby("pitch_type")["pp_key"].nunique()
@@ -53,6 +60,10 @@ def make_design(cells: pd.DataFrame, min_cells: int = 8) -> Design:
     pps_codes, pps_levels = pd.factorize(df["pps_key"])
     park_codes, park_levels = pd.factorize(df["venue_id"])
     km_codes, km_levels = pd.factorize(df["km_key"])
+    pppark_codes, pppark_levels = pd.factorize(df["pp_key"] + "_" + df["venue_id"].astype(str))
+    controls = np.column_stack([
+        df["home"] - 0.5, df["same_hand"] - df["same_hand"].mean(), df["opp_whiff_z"],
+    ])
 
     # Traits: career pitch shape over the window, standardized within pitch type.
     w = df["n"]
@@ -69,7 +80,9 @@ def make_design(cells: pd.DataFrame, min_cells: int = 8) -> Design:
 
     return Design(
         frame=df, pitch_types=pitch_types, k=k, pp=pp_codes, pps=pps_codes, park=park_codes,
-        km=km_codes, pp_k=pp_k, z=z, trait_names=["total_break", "velo", "spin"],
+        km=km_codes, pppark=pppark_codes, controls=controls,
+        control_names=["home", "same_hand", "opp_whiff_z"], n_pppark=len(pppark_levels),
+        pp_k=pp_k, z=z, trait_names=["total_break", "velo", "spin"],
         d_within=df["d_within"].to_numpy() / LOG_1P1,
         d_between=df["d_between"].to_numpy() / LOG_1P1,
         n_pps=len(pps_levels), n_park=len(park_levels), n_km=len(km_levels),
@@ -90,6 +103,10 @@ def _common_terms(d: Design, rows: np.ndarray, slope_scale: float, beta_scale: f
     a_pps = pm.Normal("a_pps_raw", 0, 1, shape=d.n_pps) * sigma_pps
     a_park = pm.Normal("a_park_raw", 0, 1, shape=d.n_park) * sigma_park
     a_km = pm.Normal("a_km_raw", 0, 1, shape=d.n_km) * sigma_km
+    # Pitcher-pitch by park: absorbs park quirks specific to a pitcher that are not density.
+    sigma_pppark = pm.HalfNormal("sigma_pppark", intercept_scale / 2)
+    a_pppark = pm.Normal("a_pppark_raw", 0, 1, shape=d.n_pppark) * sigma_pppark
+    theta = pm.Normal("theta", 0, intercept_scale, shape=d.controls.shape[1])
 
     beta_w = pm.Normal("beta_within", 0, beta_scale, shape=n_k)
     beta_b = pm.Normal("beta_between", 0, beta_scale, shape=n_k)
@@ -101,7 +118,8 @@ def _common_terms(d: Design, rows: np.ndarray, slope_scale: float, beta_scale: f
     pp, k = d.pp[rows], d.k[rows]
     return (
         a_pp[pp] + a_pps[d.pps[rows]] + a_park[d.park[rows]] + a_km[d.km[rows]]
-        + dw[rows] * (beta_w[k] + b[pp]) + d.d_between[rows] * (beta_b[k] + b[pp])
+        + a_pppark[d.pppark[rows]] + pm.math.dot(d.controls[rows], theta)
+        + dw[rows] * (beta_w[k] + b[pp]) + d.d_between[rows] * beta_b[k]
     )
 
 
