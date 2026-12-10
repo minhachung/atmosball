@@ -14,100 +14,117 @@ My initial motivation was very simple: I wanted to know why Tarik Skubal did not
 
 Was it simply that he preferred Detroit over Los Angeles? Will a change in climate affect his performance going forward? Or are there other factors that overshadow weather as a variable influencing a player's performance?
 
-It is well established that weather changes baseball on average: warm air helps fly balls carry, and more home runs are hit on hot days. Much less is known about whether **individual players respond to weather differently**, whether those differences are real or just noise, and what kinds of players are most sensitive. AtmosBall treats weather as an input to machine learning models of game-level performance and uses modern heterogeneous-effect methods to answer that question with honest uncertainty.
+It is well established that weather changes baseball on average: warm air helps fly balls carry, and more home runs are hit on hot days. The same thin air also takes break off a pitch, because the force that makes a spinning ball move is proportional to air density. Much less is known about **which pitchers that costs the most**, whether those differences are real or just noise, and whether they are large enough to act on. AtmosBall treats the air as an input to models of pitch-level performance and uses modern heterogeneous-effect methods to answer that question with honest uncertainty.
+
+### Why pitch shape, and not strikeouts per start
+
+The first version of this design asked whether starting pitchers differ in how their strikeout rate responds to temperature. I moved the primary analysis to the pitch level for three reasons:
+
+1. **Information.** A starter faces about 700 batters a season but throws about 1,500 four-seam fastballs, each of which is a direct measurement of movement. A rough calculation put the noise in one pitcher's strikeout slope above any plausible size of the effect.
+2. **A physical benchmark.** Spin-induced movement should scale with air density. That gives the model a prediction to be checked against, not only a shuffled null.
+3. **A decision at the end.** A strikeout slope moves a start by about a tenth of a strikeout. A pitch-shape result feeds choices a team already makes: which pitches to lean on in a given park, how to compare pitchers who throw in different air, and which arsenals fit a home park.
+
+The strikeout model is kept as a secondary, downstream outcome.
 
 ## The Conclusion This Project Is Designed to Reach
 
 The study is built so that it ends in one sentence that is worth reading whichever way the data falls:
 
-> Among MLB starting pitchers, individual differences in temperature sensitivity are **[real / not detectable above a stated size]**, are **[mostly explained by player traits / mostly unexplained]**, **[do / do not]** persist across seasons, and **[do / do not]** improve predictions for a season the models never saw.
+> Among MLB starting pitchers, air density changes pitch movement **[as physics predicts / by a different amount]**; the resulting change in whiff rate is **[real / not detectable above a stated size]**, **[does / does not]** differ by pitch shape, **[does / does not]** differ between individual pitchers beyond their pitch shapes, **[does / does not]** persist across seasons, and **[does / does not]** improve predictions for a season the models never saw.
 
 Everything below is arranged to make each bracket decidable. That takes four commitments:
 
 1. **One primary analysis, fixed in advance.** One population, one outcome, one weather variable, one hypothesis. Everything else is labelled secondary or exploratory.
-2. **Conclusions about the population before conclusions about people.** A starter makes about 30 starts a season, so a single player's sensitivity is estimated poorly. The spread of sensitivities across all players, and the traits that predict it, are estimated far better. Those are the headline results; individual players come last.
-3. **A null result that means something.** Before touching real data, I simulate data with known sensitivities to learn the smallest effect this design can detect. If nothing is found, the conclusion is "any individual effect is smaller than X", not "I found nothing".
-4. **Outcomes chosen to separate mechanisms.** Weather can reach a pitcher's results through the pitcher himself or through the flight of the ball after contact. The outcomes are ordered so the two can be told apart.
+2. **Conclusions about kinds of pitches before conclusions about people.** How a pitch type or pitch shape responds to air density is estimated from hundreds of pitchers. One pitcher's deviation from his shape's expected response is estimated far less well. The headline results are about shapes; individual pitchers come last.
+3. **A null result that means something.** Before touching real data, I simulate data with known sensitivities to learn the smallest effect this design can detect. If nothing is found, the conclusion is "any effect on pitch value is smaller than X", not "I found nothing".
+4. **Outcomes chosen to separate mechanisms.** Weather can reach a pitch through the air (the same spin produces less break) or through the arm (the pitcher throws with different velocity, spin, or command). The outcomes are ordered so the two can be told apart.
 
 ## Research Questions
 
 **Primary**
 
-1. Do starting pitchers differ in their sensitivity to game-time temperature by more than random variation would produce?
+1. Does the effect of air density on whiff rate differ across pitchers' pitches by more than random variation would produce?
 
 **Secondary** (each only interpreted in light of the answer to 1)
 
-2. How much of that difference is explained by player traits (e.g., pitch mix, velocity, spin, fly-ball rate, age, handedness), and how much is left unexplained?
-3. Are individual sensitivities stable across seasons?
-4. Do player-specific weather effects improve out-of-sample predictions compared with a single league-wide weather effect?
-5. Through which channel does weather act: before contact (the pitcher and his pitches) or after contact (ball flight)?
+2. Does measured pitch movement respond to air density by the amount physics predicts, both day to day within a park and between parks?
+3. How much of the difference in 1 is explained by pitch shape and other traits (movement profile, spin, velocity, arm slot), and how much is left to the individual pitcher?
+4. Are pitcher-specific sensitivities stable across seasons?
+5. Do shape-specific or pitcher-specific density effects improve out-of-sample predictions compared with a single league-wide effect per pitch type?
+6. Through which channel does weather act: the air (movement given spin and velocity) or the arm (velocity, spin, and command given temperature)?
 
 **Exploratory**
 
-6. How do humidity, pressure, wind, and precipitation relate to performance, and do the answers above carry over to hitters?
+7. Do the effects carry through to run value per pitch, strikeouts per batter faced, and contact quality? How do wind and precipitation relate to performance, and do any of the answers carry over to relievers or hitters?
 
 ## Research Objectives
 
-- Construct an integrated player-game dataset combining Statcast, game metadata, and historical weather.
+- Construct an integrated pitcher-game-pitch-type dataset combining Statcast, game metadata, and historical weather.
+- Compute air density at first pitch from temperature, pressure, humidity, and elevation.
 - Run a simulation-based design analysis to establish what effect sizes are detectable before fitting real data.
-- Build strong weather-agnostic baselines for game-level player performance.
-- Estimate the league-wide weather effect from within-park, within-month variation.
-- Estimate the between-player spread in weather sensitivity, calibrated against a permutation null.
-- Explain sensitivity using player traits, cross-checked with a second heterogeneous-effect method.
+- Build strong weather-agnostic baselines for pitch movement and whiff rate.
+- Check the movement response against its physical prediction.
+- Estimate how the whiff-rate response varies by pitch shape and by pitcher, calibrated against a permutation null.
+- Cross-check the trait results with a second heterogeneous-effect method.
 - Test stability across seasons and predictive value on a locked 2026 test season.
-- Quantify uncertainty in every player-level estimate.
-- Develop an interactive dashboard for exploring player weather profiles.
+- Quantify uncertainty in every pitcher-level estimate.
+- Develop an interactive dashboard for exploring how a pitcher's arsenal fares in different air.
 - Produce a reproducible research manuscript.
 
 ## Primary Analysis (pre-specified)
 
 | Choice | Primary specification | Why |
 |---|---|---|
-| Population | Starting pitchers, outdoor and roof-open games | The motivating question; about 20–25 batters faced per start gives far more information per game than a hitter's 4 plate appearances |
-| Outcome | Strikeouts per batter faced in a start | Decided before the ball is in play, so it isolates the pitcher from ball flight; stabilizes faster than runs |
-| Weather variable | Temperature at first pitch, as a deviation from the park-month average | One interpretable variable; temperature, pressure, humidity, and dew point move together and cannot support separate player-level slopes |
-| Hypothesis | The between-player standard deviation of temperature slopes, $\sigma_b$, exceeds its permutation-null distribution | Tests whether differences are real before asking whose they are |
-| Data | Develop on 2017–2023, validate on 2024–2025, test once on 2026 | Chronological; 2026 stays unopened until the analysis plan is frozen in a tagged commit |
+| Population | Starting pitchers, outdoor and roof-open games; pitch types a pitcher throws regularly | The motivating question; a starter throws enough of each pitch per game for a stable game-level average |
+| Unit | One pitcher's pitches of one type in one game | Keeps the model small while using every pitch; pitch counts enter as weights |
+| Outcome | Whiffs per swing | Decided before the ball is in play, so it isolates the pitch from ball flight; it is the most direct public measure of whether a pitch's movement fooled the hitter |
+| Weather variable | Log air density at first pitch, computed from temperature, pressure, humidity, and park elevation | It is the quantity the physics acts through, and it combines variables that move together into one number |
+| Hypothesis | The spread of density slopes across pitcher-pitches exceeds its permutation-null distribution | Tests whether differences are real before asking whose they are |
+| Data | Develop on 2020–2023, validate on 2024–2025, test once on 2026 | Chronological; movement has been tracked by the same camera system since 2020; 2026 stays unopened until the analysis plan is frozen in a tagged commit |
 
-**Outcome ladder for mechanism (secondary).** The same model is refit on outcomes that sit at successive stages of a plate appearance:
+**Two sources of density variation.** Air density differs between parks, mostly through elevation, and from day to day within a park, mostly through temperature. The model gives each its own slope. Day-to-day variation is cleaner, because the park and its tracking system are held fixed. Between-park variation is several times larger. Physics says the two slopes should agree, so a disagreement is a warning about park-specific measurement or confounding.
 
-| Stage | Outcome | What heterogeneity here would mean |
-|---|---|---|
-| Before contact | Strikeout rate, walk rate, pitch velocity and movement | The pitcher himself responds differently: grip, pitch movement in thin or dense air, physiology |
-| At contact | Expected wOBA on contact (a Statcast model output, flagged as such) | Quality of contact allowed changes with weather |
-| After contact | Actual wOBA, home runs, runs allowed | Adds ball flight. Heterogeneity that appears only here is exposure (e.g., fly-ball pitchers lose more when the ball carries), not a personal response |
+**Outcome ladder for mechanism (secondary).** The same model is refit on outcomes that sit at successive steps between the weather and the result:
 
-If sensitivity shows up only after contact and is explained by fly-ball rate, the answer to "who is affected?" is "whoever allows the most fly balls", which is a physics result. If it shows up before contact, it is about the player.
+| Step | Outcome | Weather variable | What heterogeneity here would mean |
+|---|---|---|---|
+| Arm | Velocity, spin rate, release point, location scatter | Temperature anomaly for the park and month | The pitcher himself responds differently: grip, feel, effort, fatigue |
+| Air | Induced vertical and horizontal break, controlling for that game's spin and velocity | Air density | Should follow the physical prediction: each 1% of density lost removes about 1% of spin-induced break. Pitchers with more break lose more inches |
+| Pitch result (primary) | Whiffs per swing | Air density | The loss of break matters more for some pitch shapes than others |
+| Downstream | Run value per pitch, strikeouts per batter faced, expected wOBA on contact | Air density | The effect survives to outcomes a team is paid for |
+
+If the whiff response is fully explained by how many inches of break a pitch loses, the answer to "who is affected?" is "whoever relies most on movement", which is a physics result that can be applied to any pitcher from his arsenal alone. If individual pitchers differ beyond that, it is about the player.
 
 ## Modeling Framework
 
-The unit of observation is a **player-game**: one pitcher's start, or one hitter's game. For player $i$ in game $g$, outcomes are modeled with a hierarchical Bayesian model:
+The unit of observation is a **pitcher-game-pitch type**: all the pitches of type $k$ that pitcher $i$ threw in game $g$. Outcomes are modeled with a hierarchical Bayesian model:
 
 ```math
 \begin{aligned}
-y_{ig} &\sim \text{Likelihood}\big(\eta_{ig}\big) \\
-\eta_{ig} &= \alpha + \alpha_{i,\text{season}[g]} + \gamma_{\text{park}[g]} + \kappa_{\text{park}[g],\text{month}[g]} + \mathbf{x}_{ig}^\top \boldsymbol{\theta} + \tilde{t}_g \left( \beta + b_i \right) + \tilde{\mathbf{w}}_g^\top \boldsymbol{\lambda} \\
-b_i &= \mathbf{z}_i^\top \boldsymbol{\Gamma} + u_i, \qquad u_i \sim \mathcal{N}(0, \sigma_b^2)
+y_{igk} &\sim \text{Likelihood}\big(\eta_{igk},\, n_{igk}\big) \\
+\eta_{igk} &= \alpha_k + \alpha_{ik,\text{season}[g]} + \gamma_{\text{park}[g],k} + \mathbf{x}_{igk}^\top \boldsymbol{\theta}_k + \tilde{d}^{\,W}_g \left( \beta^{W}_k + b_{ik} \right) + \bar{d}^{\,B}_{\text{park}[g]} \left( \beta^{B}_k + b_{ik} \right) + \tilde{\mathbf{w}}_g^\top \boldsymbol{\lambda}_k \\
+b_{ik} &= \mathbf{z}_{ik}^\top \boldsymbol{\Gamma} + u_{ik}, \qquad u_{ik} \sim \mathcal{N}(0, \sigma_b^2)
 \end{aligned}
 ```
 
-- $y_{ig}$: game-level outcome (primary: strikeouts in a start)
-- Likelihood: chosen to match the outcome (negative binomial with a batters-faced exposure offset for counts, normal for rate statistics)
-- $\eta_{ig}$: linear predictor on the scale of the link function
-- $\alpha_{i,\text{season}}$: player $i$'s baseline in that season, partially pooled toward his career level, so a pitcher improving or declining is not mistaken for a weather effect
-- $\gamma_{\text{park}}$, $\kappa_{\text{park},\text{month}}$: park and park-by-month effects. With these in the model, the weather effect is learned only from days that are warmer or colder than usual *for that park at that time of year*
-- $\mathbf{x}_{ig}$: other baseball context (home/away, opponent lineup quality, handedness, day/night, days of rest)
-- $\tilde{t}_g$: standardized temperature at first pitch
-- $\tilde{\mathbf{w}}_g$: other raw weather variables (humidity, pressure, wind, precipitation), standardized, with league-wide effects $\boldsymbol{\lambda}$ only
-- $\beta$: league-wide temperature effect
-- $b_i$: player $i$'s deviation from the league-wide effect. **This is the central quantity of the project.**
-- $\mathbf{z}_i$: player traits (e.g., pitch mix, velocity, spin, fly-ball rate, age), computed from prior-season data so they cannot leak the outcome
-- $\boldsymbol{\Gamma}$: how player traits predict weather sensitivity
-- $\sigma_b$: between-player variation in sensitivity that traits do not explain
+- $y_{igk}$: game-level outcome for that pitch type (primary: whiffs out of $n_{igk}$ swings)
+- Likelihood: chosen to match the outcome (binomial with a logit link for whiffs, widened to beta-binomial if game-to-game variation requires it; normal with variance $\sigma_k^2 / n_{igk}$ for average movement, velocity, and spin; negative binomial with a batters-faced offset for strikeouts)
+- $\eta_{igk}$: linear predictor on the scale of the link function
+- $\alpha_{ik,\text{season}}$: pitcher $i$'s baseline for pitch $k$ in that season, partially pooled toward his career level, so a pitch that is improving, declining, or redesigned is not mistaken for a weather effect
+- $\gamma_{\text{park},k}$: park effect, partially pooled. It absorbs park differences that are not explained by density, including tracking differences between parks
+- $\mathbf{x}_{igk}$: other baseball context (home/away, opposing lineup's whiff tendency, batter handedness mix, day/night, days of rest, pitch count before the pitch)
+- $\tilde{d}^{\,W}_g$: log air density at first pitch minus that park's average, the day-to-day part
+- $\bar{d}^{\,B}_{\text{park}}$: the park's average log air density minus the league average, the between-park part
+- $\tilde{\mathbf{w}}_g$: other weather variables (wind, precipitation), standardized, with league-wide effects only. Temperature is left out here because day-to-day density within a park is mostly temperature, and the two cannot be separated
+- $\beta^{W}_k$, $\beta^{B}_k$: league-wide density effects for pitch type $k$ from each source of variation
+- $b_{ik}$: how far pitcher $i$'s pitch $k$ departs from the league-wide effect. **This is the central quantity of the project.**
+- $\mathbf{z}_{ik}$: traits of the pitch and pitcher (baseline vertical and horizontal break, spin rate, velocity, arm slot, age), computed from prior-season data so they cannot leak the outcome
+- $\boldsymbol{\Gamma}$: how those traits predict sensitivity
+- $\sigma_b$: variation in sensitivity that traits do not explain
 
-The core question "Who is more affected?" becomes three estimable quantities, in this order: whether the spread of the $b_i$ is meaningfully greater than zero, how much of that spread is explained by player traits ($\boldsymbol{\Gamma}$) versus left unexplained ($\sigma_b$), and only then which players' $b_i$ are credibly different from zero.
+**The physical benchmark.** When the outcome is induced break in inches and spin and velocity are held fixed, physics predicts that the slope on log density equals the pitch's own baseline break. In the model, that means the coefficient in $\boldsymbol{\Gamma}$ on baseline break should be close to 1, with $\beta_k$ and $\sigma_b$ close to 0. That prediction is checked first. If the movement data do not reproduce it, the weather data or the density calculation is wrong, and nothing downstream is interpreted.
 
-Player-specific slopes on the other weather variables are an exploratory extension, fit only if the temperature analysis finds real heterogeneity.
+The core question "Who is more affected?" becomes three estimable quantities, in this order: whether the spread of the $b_{ik}$ is meaningfully greater than zero, how much of that spread is explained by pitch shape and other traits ($\boldsymbol{\Gamma}$) versus left unexplained ($\sigma_b$), and only then which pitchers' $b_{ik}$ are credibly different from zero.
 
 ### Model ladder
 
@@ -116,40 +133,54 @@ Each research question is a comparison between two rungs, scored by out-of-sampl
 | Model | Weather terms | Comparison answers |
 |---|---|---|
 | M0 | None | Baseline |
-| M1 | League-wide effect only ($b_i = 0$) | M1 vs M0: does weather matter at all for this outcome? |
-| M2 | League-wide plus trait-predicted slopes ($b_i = \mathbf{z}_i^\top \boldsymbol{\Gamma}$) | M2 vs M1: do *kinds* of players differ? |
-| M3 | Full model with individual slopes | M3 vs M2: do *individuals* differ beyond their traits? |
-| GBM | Gradient boosting with weather and player features | Does a flexible model find weather structure the linear slopes miss? |
+| M1 | League-wide density effect per pitch type ($b_{ik} = 0$) | M1 vs M0: does air density matter at all for this outcome? |
+| M2 | League-wide plus trait-predicted slopes ($b_{ik} = \mathbf{z}_{ik}^\top \boldsymbol{\Gamma}$) | M2 vs M1: do *kinds* of pitches differ? |
+| M3 | Full model with individual slopes | M3 vs M2: do *individuals* differ beyond their pitch shapes? |
+| GBM | Gradient boosting with weather, pitch, and pitcher features | Does a flexible model find weather structure the linear slopes miss? |
 
 A causal forest (EconML) is fit as an independent check on M2: the traits it identifies as moderators should agree with $\boldsymbol{\Gamma}$.
 
 ### Checks that decide whether a result is believed
 
-- **Design analysis first.** Simulate player-games from the model with the real schedule and known values of $\sigma_b$, then fit. Report the smallest $\sigma_b$ recovered reliably. This number is what gives a null result its meaning.
-- **Permutation null.** A variance parameter is never estimated as exactly zero, so $\sigma_b$ is compared with its distribution when each player's temperatures are shuffled among his own games within park-month. The count of players whose intervals exclude zero is compared with the count the same shuffle produces.
-- **Within-game contrast.** Both starters in a game pitch in identical weather, park, and conditions. Replacing the park and month terms with a game effect removes every game-level confounder and still identifies differences in sensitivity between the two pitchers.
-- **Roof placebo.** The model is refit on roof-closed and dome games using outdoor weather. Both $\beta$ and $\sigma_b$ should be indistinguishable from zero there.
-- **Split-season stability.** Slopes are estimated separately on odd and even seasons and correlated across players. The observed correlation is compared with the reliability the fitted $\sigma_b$ implies.
+- **Design analysis first.** Simulate pitcher-game-pitch-type data from the model with the real schedule and known values of $\boldsymbol{\Gamma}$ and $\sigma_b$, then fit. Report the smallest values recovered reliably. These numbers are what give a null result its meaning.
+- **Physical benchmark.** The movement model must recover the predicted response to density before the whiff model is read.
+- **Within-park versus between-park.** The two density slopes should agree. If they do not, the between-park slope is not trusted.
+- **Permutation null.** A variance parameter is never estimated as exactly zero, so $\sigma_b$ is compared with its distribution when each pitcher's densities are shuffled among his own games within park-month. The count of pitcher-pitches whose intervals exclude zero is compared with the count the same shuffle produces.
+- **Within-game contrast.** Both starters in a game pitch in identical air. Replacing the park and density terms with a game effect removes every game-level confounder and still identifies differences in sensitivity between the two pitchers' pitches.
+- **Roof placebo.** The model is refit on roof-closed and dome games using outdoor weather. Indoor air keeps the park's elevation but not the day's outdoor temperature, so the day-to-day slope and $\sigma_b$ should be indistinguishable from zero there.
+- **Split-season stability.** Slopes are estimated separately on alternating seasons and correlated across pitcher-pitches. The observed correlation is compared with the reliability the fitted $\sigma_b$ implies.
 - **Locked test.** The ladder is scored once on 2026.
 
 ### How results will be read
 
 | Pattern | Conclusion |
 |---|---|
-| $\sigma_b$ inside the permutation null, M2 and M3 no better than M1 | No detectable individual sensitivity. Any real difference is smaller than the detectable size from the design analysis, and a league-wide adjustment is sufficient. |
-| M2 beats M1, M3 adds nothing | Sensitivity belongs to types of players. It can be predicted from traits, including for players with little history. |
-| M3 beats M2, slopes stable across seasons | Individuals differ beyond their measured traits. Player-level profiles are justified, with intervals. |
+| Movement does not follow the physical prediction | A data or measurement problem. Nothing else is interpreted until it is resolved. |
+| Movement follows physics, M1 no better than M0 for whiffs | Thin air takes break off pitches, but not enough to change results by a detectable amount. Any real effect is smaller than the detectable size from the design analysis. |
+| M1 beats M0, M2 and M3 add nothing | A league-wide adjustment per pitch type is sufficient. Useful for comparing pitchers across parks, but not for choosing between them. |
+| M2 beats M1, M3 adds nothing | Sensitivity belongs to pitch shapes. It can be predicted from an arsenal, including for pitchers with little history. This is the most usable outcome. |
+| M3 beats M2, slopes stable across seasons | Individuals differ beyond their pitch shapes. Pitcher-level profiles are justified, with intervals. |
 | $\sigma_b$ above the null but slopes unstable or no gain on 2026 | Apparent differences that do not persist. Not usable for prediction. |
-| Heterogeneity after contact only | Ball-flight exposure, not a personal response to weather. |
-| Roof placebo or within-game contrast disagrees with the main fit | Schedule confounding. The main estimates are not interpreted until it is resolved. |
+| Heterogeneity in the arm outcomes but not the air outcomes | A personal response to conditions, not an aerodynamic one. |
+| Roof placebo, within-game contrast, or the two density slopes disagree with the main fit | Confounding or park-specific measurement. The main estimates are not interpreted until it is resolved. |
 
 Each of these is a reportable result.
+
+### What a team could do with each result
+
+| Result | Use |
+|---|---|
+| League-wide density effect per pitch type | Put pitch grades from different parks, spring training sites, and Triple-A altitude parks on a common footing |
+| Shape-specific effects | Shift pitch usage toward the pitches that hold their value in that day's air; rank acquisition targets by how well their arsenal fits a home park |
+| Pitcher-specific effects | Adjust individual game plans and projections for a move between parks |
+
+None of these is claimed in advance. They are the reasons the brackets are worth filling in.
 
 ## Data Sources
 
 ### MLB Statcast
 
-Source: Baseball Savant · Acquisition: pybaseball · Proposed coverage: 2017–2025 regular seasons (with the 2026 season held out as a final test)
+Source: Baseball Savant · Acquisition: pybaseball · Proposed coverage: 2020–2025 regular seasons (with the 2026 season held out as a final test)
 
 | Variable | Description |
 |---|---|
@@ -158,16 +189,21 @@ Source: Baseball Savant · Acquisition: pybaseball · Proposed coverage: 2017–
 | Events | Plate appearance outcomes |
 | Exit velocity, launch angle | Batted-ball quality |
 | Expected statistics | Expected wOBA and related contact-quality measures |
-| Pitch velocity, spin rate, pitch type | Pitcher characteristics |
+| Pitch type, velocity, spin rate, spin axis | Pitch characteristics |
+| Induced vertical and horizontal break | Pitch movement |
+| Release point, plate location | Arm slot and command |
+| Pitch description | Swings and whiffs |
 | Handedness | Batter and pitcher orientation |
 
-Pitch-level data will be aggregated to the player-game level.
+Pitch-level data will be aggregated to the pitcher-game-pitch-type level, keeping the number of pitches and swings in each cell.
+
+Coverage starts in 2020 because Statcast changed tracking systems that year, and pitch movement is not measured the same way before it. The 2017–2019 seasons are used only for the secondary strikeout model, which does not depend on movement.
 
 ### Game Metadata
 
 Source: MLB Stats API
 
-- Venue (keyed by venue ID, not home team), first-pitch time, day/night
+- Venue (keyed by venue ID, not home team), venue elevation, first-pitch time, day/night
 - Roof type and game-level roof status
 - Temperature and wind as recorded at first pitch, used to check the gridded weather for measurement error
 
@@ -183,6 +219,8 @@ Source: Open-Meteo Historical Weather API
 | Surface pressure | Atmospheric pressure at the ballpark |
 | Wind speed and direction | Atmospheric airflow |
 | Precipitation | Rainfall measurements |
+
+Air density is computed from temperature, surface pressure, and humidity. Surface pressure, not sea-level pressure, is used so that elevation is already included.
 
 ## Libraries
 
@@ -247,15 +285,18 @@ I understand that there are very many factors in baseball that can change variou
 
 In order to ensure the validity and rigor of my claims, my research will account for:
 
-- **Noisy game-level outcomes.** A single game is mostly luck, and a starting pitcher makes only about 30 starts per season. Player-level estimates will be partially pooled and always reported with uncertainty, and players will not be ranked on unstable point estimates. All pitchers enter the model; individual profiles are shown only for those with at least 30 outdoor starts in the sample.
+- **Noisy outcomes.** A pitcher may get only a handful of swings against one pitch type in a game. Pitcher-level estimates will be partially pooled and always reported with uncertainty, and pitchers will not be ranked on unstable point estimates. All starting pitchers enter the model; individual profiles are shown only for those with at least 30 outdoor starts in the sample.
+- **A small effect away from extreme parks.** Air density at one sea-level park varies by only a few percent from day to day. Most of the contrast is between parks and between spring and summer. The design analysis states the smallest effect on whiff rate the data can detect before any real fit.
+- **Air versus arm.** Pitchers change their grip, effort, and pitch selection with conditions. The movement model conditions on that game's measured spin and velocity to separate what the air did from what the pitcher did, and pitch selection is analysed separately.
 - **Real versus apparent differences.** Before identifying *which* players are sensitive, I will test whether between-player differences exceed what chance alone would produce, using the permutation null above.
-- **Weather entangled with the schedule.** Temperature tracks the month, and particular parks, opponents, and times of day come with particular weather. A park-to-park comparison like my motivating example also mixes weather with home/away, opponent, and a handful of starts. Estimates therefore come from within-park, within-month variation, with home/away, opponent, and day/night controlled.
-- **Correlated weather variables.** Temperature, humidity, pressure, and dew point move together, so individual coefficients can be unstable. Player-specific effects are estimated for temperature only in the primary analysis; league-wide coefficients on the others are interpreted with this in mind.
+- **Weather entangled with the schedule.** Air density tracks the month, and particular parks, opponents, and times of day come with particular weather. A park-to-park comparison like my motivating example also mixes weather with home/away, opponent, and a handful of starts. The day-to-day slope therefore comes from within-park variation, the between-park slope is reported separately, and home/away, opponent, and day/night are controlled.
+- **Correlated weather variables.** Temperature, humidity, pressure, and dew point move together, so individual coefficients can be unstable. The primary analysis combines them into air density, the one quantity the physics acts through, and estimates pitcher-specific effects for it alone.
 - **Indoor and retractable-roof stadiums.** Games played under a roof will be excluded from the main analysis and used as a placebo check: outdoor weather should show no effect indoors.
 - **Researcher flexibility.** With many outcomes, weather variables, and model choices, something will look significant by chance. The primary analysis is fixed before the 2026 test season is opened, and every other result is labelled secondary or exploratory.
 - Temporal and feature leakage, using chronological train/validation/test splits by season
 - Dependence among observations from the same game
-- Changes in the ball, humidor use, rules, and tracking systems across seasons, including a sensitivity check that drops the shortened 2020 season
+- Changes in the ball, humidor use, rules, and tracking systems across seasons, including the mid-2021 enforcement against grip substances (2021 is split at that date), the 2022 move to humidors in every park, the 2023 pitch clock, and a sensitivity check that drops the shortened 2020 season
+- Park-to-park differences in pitch tracking, which the park effects absorb and the within-park slope avoids
 - Limitations of historical meteorological measurements: gridded weather data is not the exact air inside a stadium, and measurement error pulls estimated effects toward zero
 - Selection effects (e.g., which players face which conditions, and who remains in the rotation or lineup)
 - Multiple comparisons across many players
@@ -269,6 +310,7 @@ Individual weather sensitivity estimates will not be interpreted as causal effec
 - Wager, S., & Athey, S. (2018). Estimation and Inference of Heterogeneous Treatment Effects using Random Forests. *Journal of the American Statistical Association*.
 - Chernozhukov, V., et al. (2018). Double/Debiased Machine Learning for Treatment and Structural Parameters. *The Econometrics Journal*.
 - Gelman, A., & Hill, J. (2007). *Data Analysis Using Regression and Multilevel/Hierarchical Models*. Cambridge University Press.
+- Nathan, A. M. (2008). The Effect of Spin on the Flight of a Baseball. *American Journal of Physics*.
 - MLB Baseball Savant
 - Open-Meteo Historical Weather API
 - pybaseball
