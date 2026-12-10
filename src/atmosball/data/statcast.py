@@ -20,6 +20,7 @@ KEEP = [
     "pitch_type", "description", "events", "inning", "at_bat_number", "pitch_number",
     "release_speed", "release_spin_rate", "spin_axis", "release_extension",
     "release_pos_x", "release_pos_z", "pfx_x", "pfx_z", "plate_x", "plate_z",
+    "vx0", "vy0", "vz0", "ax", "ay", "az", "effective_speed",
     "home_team", "away_team", "inning_topbot", "delta_run_exp", "woba_value", "woba_denom",
 ]
 
