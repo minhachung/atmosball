@@ -76,12 +76,13 @@ def main() -> None:
     ap.add_argument("--draws", type=int, default=500)
     ap.add_argument("--perms", type=int, default=8)
     ap.add_argument("--sim-sigmas", type=float, nargs="+", default=[0.0, 0.1, 0.2])
+    ap.add_argument("--unlock-test", action="store_true")
     args = ap.parse_args()
 
     cells = pd.read_parquet(args.cells)
     cells = cells[cells["season"].isin(args.seasons)]
-    if cells["season"].max() >= 2026:
-        raise SystemExit("2026 is the locked test season.")
+    if cells["season"].max() >= 2026 and not args.unlock_test:
+        raise SystemExit("2026 is the locked test season. See TEST_PLAN_2026.md.")
     d = h.make_design(cells)
     rng = np.random.default_rng(20261209)
     args.out.mkdir(parents=True, exist_ok=True)

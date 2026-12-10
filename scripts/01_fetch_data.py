@@ -10,7 +10,8 @@ from pathlib import Path
 from atmosball.data import games as games_mod
 from atmosball.data import statcast, weather
 
-# Regular-season date ranges. 2026 is the locked test season and is refused here.
+# Regular-season date ranges. 2026 is the locked test season: it needs --unlock-test.
+# Its range is wide on purpose; only regular-season games are kept.
 SEASONS = {
     2020: ("2020-07-23", "2020-09-27"),
     2021: ("2021-04-01", "2021-10-03"),
@@ -18,6 +19,7 @@ SEASONS = {
     2023: ("2023-03-30", "2023-10-02"),
     2024: ("2024-03-20", "2024-09-30"),
     2025: ("2025-03-18", "2025-09-28"),
+    2026: ("2026-03-20", "2026-10-05"),
 }
 
 
@@ -25,7 +27,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--season", type=int, required=True, choices=sorted(SEASONS))
     ap.add_argument("--data-dir", type=Path, default=Path("data"))
+    ap.add_argument("--unlock-test", action="store_true")
     args = ap.parse_args()
+    if args.season >= 2026 and not args.unlock_test:
+        raise SystemExit("2026 is the locked test season. See TEST_PLAN_2026.md.")
 
     start, end = SEASONS[args.season]
     raw = args.data_dir / "raw" / str(args.season)
