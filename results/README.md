@@ -1,12 +1,54 @@
 # Results
 
-Three sets of outputs, newest first. The locked 2026 test season has not been used.
+Four sets of outputs, newest first.
 
 | Folder | What it is |
 |---|---|
+| `test_2026/` | The one-time test on the locked 2026 season, run to `TEST_PLAN_2026.md` |
 | `validation/` | Checks on 2024–2025, seasons the frozen model never saw |
 | `frozen_dev/` | The frozen model, fit on 2020–2023 with controls and a pitcher-by-park effect |
 | top level | The first fit on 2020–2023 and the 2023 pilot, kept for the record (described at the end) |
+
+## Test on 2026 (`test_2026/`)
+
+The plan was committed before any 2026 data was downloaded. 716,792 pitches, 2,429 games.
+
+**Primary test: confirmed.** The frozen 2020–2023 slopes were used, unchanged, to predict
+2026 whiffs for four-seamers, sinkers and changeups together. Lambda, the share of the
+frozen effect that appears, is 1.47 (SE 0.25; 90% interval 1.06 to 1.87). The decision rule
+was that the lower end be above 0.
+
+Secondary results (`frozen_effect_check.json`):
+
+| Group | Lambda (SE) | Gain in log score at full size (90% interval) |
+|---|---|---|
+| Four-seam, sinker, changeup | 1.47 (0.25) | 21.7 (12.6, 30.4) |
+| Four-seam | 1.53 (0.32) | 13.4 (6.9, 20.4) |
+| Sinker | 0.93 (0.55) | 1.6 (-1.7, 5.1) |
+| Changeup | 1.67 (0.50) | 6.7 (2.1, 11.0) |
+| Breaking balls | 0.97 (0.35) | 4.4 (-0.9, 10.4) |
+| All pitch types | 1.20 (0.19) | 25.1 (14.3, 36.3) |
+
+Same model refit on 2026 alone (`whiff.json`; 13,537 cells, 728 pitcher-pitches, 185
+pitchers), slopes per 10% density with 90% intervals:
+
+| Pitch | Within park, 2026 | Frozen | Between parks, 2026 | Frozen |
+|---|---|---|---|---|
+| Four-seam | 0.267 (0.141, 0.388) | 0.110 | 0.134 (0.049, 0.218) | 0.093 |
+| Sinker | 0.032 (-0.156, 0.209) | 0.138 | 0.175 (0.042, 0.308) | 0.080 |
+| Changeup | 0.187 (0.035, 0.338) | 0.104 | 0.080 (-0.015, 0.178) | 0.081 |
+| Curveball | -0.013 (-0.218, 0.187) | -0.139 | 0.030 (-0.100, 0.172) | -0.016 |
+| Slider | -0.123 (-0.290, 0.042) | -0.034 | 0.124 (0.020, 0.226) | 0.013 |
+| Sweeper | -0.031 (-0.230, 0.177) | 0.015 | -0.187 (-0.307, -0.064) | -0.162 |
+
+Individual slopes (`slope_persistence.json`): across 321 pitcher-pitches present in both
+periods, frozen and 2026 slopes correlate at 0.003; shuffling the pairing gives -0.09 to
+0.09. The weak persistence seen in 2024–2025 (0.20) did not repeat.
+
+Across the three periods the share of the frozen fastball-and-changeup effect that appears
+out of sample is 0.57 (2024–2025) and 1.47 (2026). The breaking-ball lambda near 1 in 2026
+rests on frozen slopes that are themselves close to zero and inconsistent, so it is not
+read as support for a breaking-ball effect.
 
 Slopes are on the logit scale per 10% of air density, with 90% intervals.
 
@@ -78,11 +120,10 @@ interval excluding zero there.
 ## Reading
 
 - The effect of air density on fastball and changeup whiffs is in the same direction in
-  data the model never saw. Its size is less certain: somewhere between half and all of
-  the frozen estimate.
+  every period, including the locked test season. Its size out of sample has ranged from
+  about half to about one and a half times the frozen estimate.
 - Breaking-ball effects are not established.
-- Individual differences exist weakly and persist weakly, but no single pitcher's slope
-  is known well enough to act on, and the seasonal part may not be weather at all.
+- Individual differences did not persist into 2026. No pitcher-level result is supported.
 
 ## Known limitations
 

@@ -15,9 +15,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seasons", type=int, nargs="+", required=True)
     ap.add_argument("--data-dir", type=Path, default=Path("data"))
+    ap.add_argument("--unlock-test", action="store_true")
     args = ap.parse_args()
-    if any(s >= 2026 for s in args.seasons):
-        raise SystemExit("2026 is the locked test season.")
+    if any(s >= 2026 for s in args.seasons) and not args.unlock_test:
+        raise SystemExit("2026 is the locked test season. See TEST_PLAN_2026.md.")
 
     frames = []
     for season in args.seasons:

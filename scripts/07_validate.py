@@ -83,9 +83,10 @@ def main() -> None:
     ap.add_argument("--cells", type=Path, default=Path("data/processed/cells.parquet"))
     ap.add_argument("--seasons", type=int, nargs="+", default=[2024, 2025])
     ap.add_argument("--out", type=Path, default=Path("results/validation"))
+    ap.add_argument("--unlock-test", action="store_true")
     args = ap.parse_args()
-    if any(s >= 2026 for s in args.seasons):
-        raise SystemExit("2026 is the locked test season.")
+    if any(s >= 2026 for s in args.seasons) and not args.unlock_test:
+        raise SystemExit("2026 is the locked test season. See TEST_PLAN_2026.md.")
 
     frozen = json.loads(args.frozen.read_text())
     if set(args.seasons) & set(frozen["seasons"]):
