@@ -22,9 +22,6 @@ results/*
 mlruns/
 *.nc
 
-# --- Keep the empty folders themselves ---
-!**/.gitkeep
-
 # --- Notebooks and OS junk ---
 .ipynb_checkpoints/
 .DS_Store
