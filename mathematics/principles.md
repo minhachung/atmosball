@@ -3,9 +3,10 @@
 ## Abstract
 
 Atmospheric conditions are known to affect baseball outcomes on average: warmer, less dense air increases batted-ball carry and home-run frequency. Whether individual players differ in their sensitivity to weather, and why, has received far less rigorous attention. This document sets out the mathematical framework AtmosBall will implement to study that question. We:
-- define player-specific weather sensitivity as a random slope in a hierarchical generalized linear model for game-level performance
+- define pitcher-specific weather sensitivity as a random slope on air density in a hierarchical generalized linear model for pitch-level performance, summarised by pitcher, game, and pitch type
 - estimate the between-player spread of those slopes as the primary quantity of interest
-- and model part of that spread as a function of measurable player traits.
+- model part of that spread as a function of measurable pitch and pitcher traits
+- and check the movement response against the physical prediction that spin-induced break is proportional to air density.
 
 Inference is fully Bayesian, using Hamiltonian Monte Carlo. The framework specifies how the computation will be validated (simulation-based calibration, convergence diagnostics, and predictive checks), how the existence of heterogeneity will be tested (posterior inference on the variance component, out-of-sample predictive comparison, and a frequentist machine-learning check), and which flexible causal-machine-learning methods serve as benchmarks. A parallel predictive machine-learning track, based on gradient-boosted trees, tests whether flexible models gain out-of-sample accuracy from weather and whether they recover the same player-level heterogeneity as the hierarchical model. This document describes planned methods only; it contains no empirical results. 
 
@@ -18,6 +19,8 @@ The physics connecting weather to baseball is well understood. Aerodynamic drag 
 These results describe an *average* effect. Front offices, however, make decisions about *individual* players: which pitcher to start on a cold April night, how to project a player moving from a warm home park to a cold one, or whether a hitter’s poor month reflects skill or circumstance. The question that motivates this project is therefore not whether weather matters on average, but:
 
 > *Do individual players differ in how their performance responds to weather? If so, how large are those differences, which players are most affected, and which player characteristics explain them?*
+
+The primary analysis asks this of starting pitchers' pitches and air density, with whiffs per swing as the outcome. The choice is one of information and of mechanism. A starter throws on the order of 1,500 four-seam fastballs in a season against roughly 700 batters faced, and the first link from weather to the pitch is a known physical law. An earlier version of the design used strikeouts per batter faced and game-time temperature; that model is retained as a secondary outcome. The framework below is written for a generic player $i$ and applies to either.
 
 ### 1.2 Why the question is statistically difficult
 
@@ -47,17 +50,19 @@ This document specifies:
 
 ### 2.1 Data and notation
 
-The unit of observation is a *player-game*: one pitcher’s start, or one hitter’s game. Pitch-level data are obtained from Statcast via Baseball Savant (Major League Baseball 2026) and aggregated to the player-game level. Hourly weather at each ballpark’s coordinates is obtained from the Open-Meteo Historical Weather API (Open-Meteo 2026), which draws on reanalysis products including ERA5 (Hersbach et al. 2020). Games played under a closed roof or in a dome are excluded from the primary analysis and retained for a placebo check.
+In the primary analysis the unit of observation is a *pitcher-game-pitch type*: all pitches of one type thrown by one pitcher in one game. Throughout the notation below, the index $i$ then denotes a pitcher's pitch type (for example, one pitcher's slider), and the pair $(i, g)$ one such cell. For secondary outcomes defined per start, such as strikeouts, $i$ is the pitcher and the unit is a *player-game*. Pitch-level data are obtained from Statcast via Baseball Savant (Major League Baseball 2026) and aggregated to these units, retaining the number of pitches and swings in each. The primary analysis uses seasons from 2020 onward, because the tracking system that measures pitch movement changed in that year. Hourly weather at each ballpark’s coordinates is obtained from the Open-Meteo Historical Weather API (Open-Meteo 2026), which draws on reanalysis products including ERA5 (Hersbach et al. 2020). Games played under a closed roof or in a dome are excluded from the primary analysis and retained for a placebo check.
 
 | Symbol                          | Meaning                                                                      |
 |:--------------------------------|:-----------------------------------------------------------------------------|
 | $i = 1,\dots,J$                 | players                                                                      |
 | $g$                             | games; $\text{park}[g]$, $\text{season}[g]$ index the game’s park and season |
 | $y_{ig}$                        | outcome for player $i$ in game $g$                                           |
-| $E_{ig}$                        | exposure (e.g., batters faced, plate appearances)                            |
-| $\mathbf{w}_g \in \mathbb{R}^p$ | standardized weather variables at game time                                  |
+| $E_{ig}$                        | exposure (e.g., swings, pitches, batters faced)                              |
+| $\mathbf{w}_g \in \mathbb{R}^p$ | weather variables at game time (primary: centered log air density)           |
 | $\mathbf{x}_{ig}$               | other context (opponent quality, month, day/night, handedness)               |
-| $\mathbf{z}_i \in \mathbb{R}^q$ | standardized player traits (e.g., velocity, spin, batted-ball profile, age)  |
+| $\mathbf{z}_i \in \mathbb{R}^q$ | standardized traits (e.g., baseline break, velocity, spin, arm slot, age)    |
+
+Air density $\rho_g$ is computed from temperature, surface pressure, and humidity by the ideal-gas law for moist air. The weather variable is split into a between-park part, the park's mean log density minus the league mean, and a within-park part, the game's log density minus its park's mean. Each receives its own league-wide slope; the player deviation $b_i$ is shared between them. The two slopes should agree if the effect is aerodynamic, which gives a check on park-specific measurement and confounding.
 
 ### 2.2 Estimands
 
@@ -79,6 +84,14 @@ The $\mathbf{b}_i$ are interpreted as weather *effects* only under the assumptio
 
 ### 3.1 Likelihood
 
+The primary outcome, whiffs $y_{ig}$ out of $E_{ig}$ swings, uses a binomial likelihood with a logit link,
+
+```math
+y_{ig} \sim \text{Binomial}\big(E_{ig},\, \text{logit}^{-1}(\eta_{ig})\big),
+```
+
+widened to a beta-binomial if posterior predictive checks show game-to-game variation beyond binomial. Average movement, velocity, and spin over $E_{ig}$ pitches use the normal likelihood given at the end of this section.
+
 For count outcomes such as strikeouts, we use a negative binomial likelihood with a log link and an exposure offset (Cameron and Trivedi 2013):
 
 ```math
@@ -93,7 +106,7 @@ with $\mathbb{E}[y_{ig}] = \mu_{ig}$ and $\mathrm{Var}(y_{ig}) = \mu_{ig} + \mu_
 \eta_{ig} = \alpha + \alpha_i + \gamma_{\text{park}[g]} + \delta_{\text{season}[g]} + \mathbf{x}_{ig}^\top\boldsymbol\theta + \mathbf{w}_g^\top\big(\boldsymbol\beta + \mathbf{b}_i\big). \qquad (2)
 ```
 
-Here $\alpha_i \sim \mathcal{N}(0,\sigma_\alpha^2)$ is player $i$’s baseline performance, $\gamma$ and $\delta$ are park and season effects with zero-mean priors, and $\boldsymbol\theta$ collects other context effects. Zero-mean priors on grouped effects resolve the non-identifiability between $\alpha$ and the $\alpha_i$, and between $\boldsymbol\beta$ and the $\mathbf{b}_i$, so that $\boldsymbol\beta$ is the league-wide effect and $\mathbf{b}_i$ is strictly a deviation from it.
+In the primary analysis every term is specific to the pitch type, and the baseline $\alpha_i$ is replaced by a pitcher-pitch-season baseline partially pooled toward the pitcher's career level for that pitch. Here $\alpha_i \sim \mathcal{N}(0,\sigma_\alpha^2)$ is player $i$’s baseline performance, $\gamma$ and $\delta$ are park and season effects with zero-mean priors, and $\boldsymbol\theta$ collects other context effects. Zero-mean priors on grouped effects resolve the non-identifiability between $\alpha$ and the $\alpha_i$, and between $\boldsymbol\beta$ and the $\mathbf{b}_i$, so that $\boldsymbol\beta$ is the league-wide effect and $\mathbf{b}_i$ is strictly a deviation from it.
 
 ### 3.3 Player-level model
 
@@ -115,7 +128,9 @@ so that $\mathrm{Var}(\mathbf{b}_i) = \Gamma\Sigma_z\Gamma^\top + \Sigma_u$, whe
 R^2_{\text{traits}} = \frac{\boldsymbol\gamma^\top\Sigma_z\boldsymbol\gamma}{\boldsymbol\gamma^\top\Sigma_z\boldsymbol\gamma + \tau_u^2},
 ```
 
-which inherits a full posterior distribution from $\boldsymbol\gamma$ and $\tau_u$. Estimating $\Gamma$ inside the model, rather than regressing posterior means of $b_i$ on traits after the fact, propagates the uncertainty in each $b_i$ and avoids double-counting shrinkage.
+which inherits a full posterior distribution from $\boldsymbol\gamma$ and $\tau_u$. **Physical benchmark.** When $y_{ig}$ is average induced break in inches and the game's spin and velocity are among the covariates, the Magnus force being proportional to air density implies that the slope on log density equals the pitch's own baseline break $m_i$. With $m_i$ (unstandardized) as a trait, the prediction is a coefficient of one on $m_i$, a league-wide slope of zero, and $\tau_u$ near zero. This is checked before any outcome model is interpreted.
+
+Estimating $\Gamma$ inside the model, rather than regressing posterior means of $b_i$ on traits after the fact, propagates the uncertainty in each $b_i$ and avoids double-counting shrinkage.
 
 ### 3.4 Multiple weather variables
 
@@ -125,7 +140,7 @@ With $p>1$ weather variables, the covariance of player deviations is decomposed 
 \Sigma_u = \mathrm{diag}(\boldsymbol\tau)\,\Omega\,\mathrm{diag}(\boldsymbol\tau),\qquad \Omega\sim\text{LKJ}(\nu),
 ```
 
-using the LKJ distribution on correlation matrices (Lewandowski, Kurowicka, and Joe 2009), whose density is proportional to $\det(\Omega)^{\nu-1}$. Because temperature, humidity, and pressure covary across games, the model is first fit with a single weather variable, and additional variables are added only when their effects are separately identified.
+using the LKJ distribution on correlation matrices (Lewandowski, Kurowicka, and Joe 2009), whose density is proportional to $\det(\Omega)^{\nu-1}$. Because temperature, humidity, and pressure covary across games, the primary analysis combines them into air density and fits that single variable; additional variables are added only when their effects are separately identified.
 
 ### 3.5 Nonlinear weather effects (extension)
 
@@ -249,13 +264,14 @@ The two tracks answer the same question with opposite philosophies: the hierarch
 
 ## 9. Limitations
 
-Gridded reanalysis weather approximates, but does not equal, conditions inside a stadium. Game-level outcomes are noisy, so player-level estimates will often be weakly informative even with partial pooling. Rule changes, ball changes, and tracking-system changes across seasons may alter the relationship between weather and outcomes. Finally, the $`b_i`$ are associations conditional on the included covariates; their causal interpretation rests on the identifying assumption above.
+Gridded reanalysis weather approximates, but does not equal, conditions inside a stadium. Day-to-day variation in air density at a single park is only a few percent, so effects on pitch results may be small outside parks at altitude. Pitch tracking can differ between parks, which the park effects and the within-park slope are intended to guard against. Pitchers also change effort and pitch selection with conditions, so movement is separated from behavior only to the extent that measured spin and velocity capture it. Game-level outcomes are noisy, so player-level estimates will often be weakly informative even with partial pooling. Rule changes, ball changes, and tracking-system changes across seasons may alter the relationship between weather and outcomes. Finally, the $`b_i`$ are associations conditional on the included covariates; their causal interpretation rests on the identifying assumption above.
 
 ## 10. Implementation summary
 
 | **Component**                                    | **Implementation**                        | **Key references**                                                                                    |
 |:-------------------------------------------------|:------------------------------------------|:------------------------------------------------------------------------------------------------------|
-| Negative binomial GLMM with random slopes        | PyMC                                      | Cameron and Trivedi (2013); Gelman and Hill (2007)                                                    |
+| Binomial GLMM with random slopes (primary)       | PyMC                                      | Gelman and Hill (2007)                                                                                |
+| Negative binomial GLMM (secondary, strikeouts)   | PyMC                                      | Cameron and Trivedi (2013); Gelman and Hill (2007)                                                    |
 | Variance-component priors                        | PyMC (half-normal; R2D2M2 as alternative) | Gelman (2006); Simpson et al. (2017); Aguilar and Bürkner (2023)                                      |
 | Non-centered parameterization                    | PyMC                                      | Papaspiliopoulos, Roberts, and Sköld (2007); Betancourt and Girolami (2015)                           |
 | Trait-level regression and $R^2_{\text{traits}}$ | PyMC                                      | Gelman et al. (2013)                                                                                  |

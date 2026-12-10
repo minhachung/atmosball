@@ -1,5 +1,7 @@
 # Part II: Building blocks of the model
 
+> **Note on outcomes.** The primary analysis now models whiffs per swing with a binomial likelihood and average pitch movement with a normal likelihood (see the framework document, Section 3.1). Strikeouts per batter faced are a secondary outcome. Idea 5 below still applies to that model, and the worked examples in this part use strikeouts and temperature because the arithmetic is easiest to follow there. The ideas carry over unchanged with air density as the weather variable.
+
 ## Idea 5: The negative binomial, and GLMs
 
 **The question.** Strikeouts in a start are counts. Why the negative binomial, and why the log link?
