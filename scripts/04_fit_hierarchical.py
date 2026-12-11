@@ -5,7 +5,9 @@ Stages (run any subset):
   movement  fit the movement model (vertical break)
   whiff     fit the whiff model
   perm      refit the whiff model with within-park density shuffled among each
-            pitcher's own games in the same park, month and season
+            pitcher's own games in the same park, month and season (--shuffle park_month),
+            or with only its day-to-day part shuffled across the pitcher's season
+            (--shuffle anomaly)
 
 Usage: python scripts/04_fit_hierarchical.py --stages sim movement whiff perm
 """
@@ -27,7 +29,7 @@ SUMMARY_VARS = ["beta_within", "beta_between", "gamma", "theta", "sigma_b", "sig
 
 def summarize(idata, d: h.Design, extra: list[str] | None = None) -> dict:
     """Posterior mean, sd, 90% interval, r-hat and effective sample size per parameter."""
-    names = SUMMARY_VARS + (extra or [])
+    names = [v for v in SUMMARY_VARS + (extra or []) if v in idata.posterior.data_vars]
     rhat, ess = az.rhat(idata, var_names=names), az.ess(idata, var_names=names)
     labels = {"beta_within": d.pitch_types, "beta_between": d.pitch_types,
               "alpha": d.pitch_types, "gamma": d.trait_names, "theta": d.control_names}
@@ -67,6 +69,30 @@ def shuffle_within(d: h.Design, rng: np.random.Generator) -> np.ndarray:
                     how="left")["dw"].to_numpy()
 
 
+def shuffle_anomaly(d: h.Design, rng: np.random.Generator) -> np.ndarray:
+    """Permute the day-to-day part of within-park density across a pitcher's games in a season.
+
+    Within-park density is split into the average for that park, month and season and the
+    game's departure from it. Only the departure is permuted, across all of the pitcher's
+    games that season, so every game moves while each game keeps its park and its seasonal
+    level. ``shuffle_within`` leaves most games untouched, because a pitcher rarely has two
+    starts in the same park and month.
+    """
+    df = d.frame
+    games = df.drop_duplicates(["pitcher", "game_pk"])[
+        ["pitcher", "game_pk", "venue_id", "month", "season"]].copy()
+    games["dw"] = d.d_within[games.index]
+    per_game = games.drop_duplicates("game_pk")
+    level = per_game.groupby(["venue_id", "month", "season"])["dw"].mean().rename("level")
+    games = games.join(level, on=["venue_id", "month", "season"])
+    games["anomaly"] = games["dw"] - games["level"]
+    games["anomaly"] = games.groupby(["pitcher", "season"])["anomaly"].transform(
+        lambda s: rng.permutation(s.to_numpy()))
+    games["dw"] = games["level"] + games["anomaly"]
+    return df.merge(games[["pitcher", "game_pk", "dw"]], on=["pitcher", "game_pk"],
+                    how="left")["dw"].to_numpy()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stages", nargs="+", default=["sim", "movement", "whiff", "perm"])
@@ -77,6 +103,10 @@ def main() -> None:
     ap.add_argument("--perms", type=int, default=8)
     ap.add_argument("--sim-sigmas", type=float, nargs="+", default=[0.0, 0.1, 0.2])
     ap.add_argument("--unlock-test", action="store_true")
+    ap.add_argument("--shuffle", choices=["park_month", "anomaly"], default="park_month",
+                    help="perm stage: park_month is the original shuffle; anomaly moves every game")
+    ap.add_argument("--game-effect", action="store_true",
+                    help="add a pitcher-game effect to the whiff model (robustness refits)")
     args = ap.parse_args()
 
     cells = pd.read_parquet(args.cells)
@@ -111,12 +141,14 @@ def main() -> None:
         s = summarize(idata, d, ["c_spin", "c_velo"])
         save("movement_ivb", {"cells_used": len(h.movement_rows(d, "ivb")),
                               "note": "divide slopes by log(1.1)=0.0953 for elasticity",
-                              "summary": s, "seconds": time.time() - t})
+                              "summary": s, "diagnostics": h.diagnostics(idata),
+                              "seconds": time.time() - t})
 
     if "whiff" in args.stages:
         t = time.time()
-        idata = h.fit(h.whiff_model(d), draws=args.draws, tune=args.draws)
-        s = summarize(idata, d)
+        idata = h.fit(h.whiff_model(d, game_effect=args.game_effect), draws=args.draws,
+                      tune=args.draws)
+        s = summarize(idata, d, ["sigma_game"] if args.game_effect else None)
         b = idata.posterior["b"].to_numpy().reshape(-1, len(d.pp_k)).T
         pp = (d.frame.drop_duplicates("pp_key").set_index("pp_key")
               [["player_name", "pitch_type"]].loc[pd.unique(d.frame["pp_key"])])
@@ -125,21 +157,27 @@ def main() -> None:
         pp["excludes_zero"] = (pp["lo90"] > 0) | (pp["hi90"] < 0)
         pp.to_csv(args.out / "whiff_pitcher_pitch_slopes.csv")
         save("whiff", {"summary": s, "n_excluding_zero": int(pp["excludes_zero"].sum()),
+                       "game_effect": args.game_effect, "diagnostics": h.diagnostics(idata),
                        "seconds": time.time() - t})
 
     if "perm" in args.stages:
         rows = []
         for i in range(args.perms):
-            dw = shuffle_within(d, rng)
-            idata = h.fit(h.whiff_model(d, d_within=dw), draws=args.draws, tune=args.draws,
-                          seed=100 + i)
+            shuffle = shuffle_anomaly if args.shuffle == "anomaly" else shuffle_within
+            dw = shuffle(d, rng)
+            moved = float((~np.isclose(dw, d.d_within)).mean())
+            idata = h.fit(h.whiff_model(d, d_within=dw, game_effect=args.game_effect),
+                          draws=args.draws, tune=args.draws, seed=100 + i)
             b = idata.posterior["b"].to_numpy().reshape(-1, len(d.pp_k)).T
             lo, hi = np.quantile(b, 0.05, 1), np.quantile(b, 0.95, 1)
             sb = idata.posterior["sigma_b"].to_numpy()
             rows.append({"perm": i, "sigma_b_mean": float(sb.mean()),
-                         "n_excluding_zero": int(((lo > 0) | (hi < 0)).sum())})
+                         "n_excluding_zero": int(((lo > 0) | (hi < 0)).sum()),
+                         "share_of_cells_moved": moved,
+                         "divergences": h.diagnostics(idata)["divergences"]})
             print(rows[-1], flush=True)
-            save("whiff_permutation", {"runs": rows})
+            save("whiff_permutation", {"shuffle": args.shuffle, "game_effect": args.game_effect,
+                                       "runs": rows})
 
 
 if __name__ == "__main__":

@@ -91,16 +91,24 @@ def make_design(cells: pd.DataFrame, min_cells: int = 8) -> Design:
 
 def _common_terms(d: Design, rows: np.ndarray, slope_scale: float, beta_scale: float,
                   intercept_scale: float, d_within: np.ndarray | None = None):
-    """Linear predictor pieces shared by the two models, for the given rows."""
+    """Linear predictor pieces shared by the two models, for the given rows.
+
+    With a single season every pitcher-pitch has exactly one pitcher-pitch-season, so the
+    two baselines are the same effect twice and their scales cannot be told apart. In that
+    case the season-level baseline is left out.
+    """
     n_k, n_pp = len(d.pitch_types), len(d.pp_k)
     dw = d.d_within if d_within is None else d_within
+    seasonal = d.n_pps > n_pp
 
     sigma_pp = pm.HalfNormal("sigma_pp", intercept_scale)
-    sigma_pps = pm.HalfNormal("sigma_pps", intercept_scale)
+    sigma_pps = pm.HalfNormal("sigma_pps", intercept_scale) if seasonal else None
     sigma_park = pm.HalfNormal("sigma_park", intercept_scale / 2)
     sigma_km = pm.HalfNormal("sigma_km", intercept_scale / 2)
     a_pp = pm.Normal("a_pp_raw", 0, 1, shape=n_pp) * sigma_pp
-    a_pps = pm.Normal("a_pps_raw", 0, 1, shape=d.n_pps) * sigma_pps
+    season_term = (
+        (pm.Normal("a_pps_raw", 0, 1, shape=d.n_pps) * sigma_pps)[d.pps[rows]] if seasonal else 0.0
+    )
     a_park = pm.Normal("a_park_raw", 0, 1, shape=d.n_park) * sigma_park
     a_km = pm.Normal("a_km_raw", 0, 1, shape=d.n_km) * sigma_km
     # Pitcher-pitch by park: absorbs park quirks specific to a pitcher that are not density.
@@ -117,21 +125,31 @@ def _common_terms(d: Design, rows: np.ndarray, slope_scale: float, beta_scale: f
 
     pp, k = d.pp[rows], d.k[rows]
     return (
-        a_pp[pp] + a_pps[d.pps[rows]] + a_park[d.park[rows]] + a_km[d.km[rows]]
+        a_pp[pp] + season_term + a_park[d.park[rows]] + a_km[d.km[rows]]
         + a_pppark[d.pppark[rows]] + pm.math.dot(d.controls[rows], theta)
         + dw[rows] * (beta_w[k] + b[pp]) + d.d_between[rows] * beta_b[k]
     )
 
 
 def whiff_model(d: Design, whiffs: np.ndarray | None = None,
-                d_within: np.ndarray | None = None) -> pm.Model:
-    """Binomial model of whiffs per swing. Slopes are on the logit scale per 10% density."""
+                d_within: np.ndarray | None = None, game_effect: bool = False) -> pm.Model:
+    """Binomial model of whiffs per swing. Slopes are on the logit scale per 10% density.
+
+    ``game_effect`` adds a pitcher-game effect shared by all of a pitcher's pitch types in
+    one game. Whiff counts vary from game to game by more than a binomial allows, and air
+    density is a game-level quantity, so without it the slope intervals are too narrow.
+    The frozen model was fit without it; it is used for the robustness refits only.
+    """
     df = d.frame
     rows = np.flatnonzero(df["swings"].to_numpy() > 0)
     y = df["whiffs"].to_numpy() if whiffs is None else whiffs
     with pm.Model() as model:
         alpha = pm.Normal("alpha", -1.0, 1.0, shape=len(d.pitch_types))
         eta = alpha[d.k[rows]] + _common_terms(d, rows, 0.3, 0.5, 0.5, d_within)
+        if game_effect:
+            pg, levels = pd.factorize(df["pitcher"].astype(str) + "_" + df["game_pk"].astype(str))
+            sigma_game = pm.HalfNormal("sigma_game", 0.25)
+            eta = eta + (pm.Normal("a_game_raw", 0, 1, shape=len(levels)) * sigma_game)[pg[rows]]
         pm.Binomial("y", n=df["swings"].to_numpy()[rows], logit_p=eta, observed=y[rows])
     return model
 
@@ -169,6 +187,19 @@ def movement_model(d: Design, comp: str = "ivb") -> pm.Model:
         sd = pm.math.sqrt(s_game**2 + s_pitch**2 / n)
         pm.StudentT("y", nu=5, mu=eta, sigma=sd, observed=y)
     return model
+
+
+def diagnostics(idata) -> dict:
+    """Divergent transitions and the worst r-hat and effective sample size over all parameters."""
+    import arviz as az
+
+    names = [v for v in idata.posterior.data_vars if not v.endswith("_raw")]
+    rhat, ess = az.rhat(idata, var_names=names), az.ess(idata, var_names=names)
+    return {
+        "divergences": int(idata.sample_stats["diverging"].to_numpy().sum()),
+        "max_r_hat": float(max(np.nanmax(rhat[v].to_numpy()) for v in names)),
+        "min_ess": float(min(np.nanmin(ess[v].to_numpy()) for v in names)),
+    }
 
 
 def fit(model: pm.Model, draws: int = 500, tune: int = 500, chains: int = 4, seed: int = 1):
