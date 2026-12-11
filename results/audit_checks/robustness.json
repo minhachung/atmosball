@@ -1,0 +1,682 @@
+{
+  "frozen_seasons": [
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "periods": {
+    "2020-2023": {
+      "fastballs_and_changeup (FF, SI, CH)": {
+        "outdoor_cells": 22495,
+        "outdoor_games": 6655,
+        "roofed_cells": 4476,
+        "roofed_games": 1400,
+        "lambda_by_cluster": {
+          "game_pk": {
+            "estimate": 0.8216292193880976,
+            "se": 0.14110175734628133
+          },
+          "pitcher": {
+            "estimate": 0.8216292193880976,
+            "se": 0.15993230934682306
+          },
+          "venue_id": {
+            "estimate": 0.8216292193880976,
+            "se": 0.16902526936572182
+          }
+        },
+        "lambda_with_month_dummies": {
+          "estimate": 0.7374513575054537,
+          "se": 0.14906037977483522
+        },
+        "lambda_within_between": {
+          "eff_w": {
+            "estimate": 0.9515716588586366,
+            "se": 0.22258648917482526
+          },
+          "eff_b": {
+            "estimate": 0.7261882015704412,
+            "se": 0.17897218668045264
+          }
+        },
+        "lambda_within_between_clustered_by_park": {
+          "eff_w": {
+            "estimate": 0.9515716588586366,
+            "se": 0.2999725907963761
+          },
+          "eff_b": {
+            "estimate": 0.7261882015704412,
+            "se": 0.20355229971925184
+          }
+        },
+        "slope_per_10pct": {
+          "dw10": {
+            "estimate": 0.10796115490595452,
+            "se": 0.025270374610873673
+          },
+          "db10": {
+            "estimate": 0.06392166111852257,
+            "se": 0.015529909411611158
+          }
+        },
+        "slope_per_10pct_with_month_dummies": {
+          "dw10": {
+            "estimate": 0.0872030874686594,
+            "se": 0.030546866775909946
+          },
+          "db10": {
+            "estimate": 0.06355485324268288,
+            "se": 0.015561287178052653
+          }
+        },
+        "slope_per_10pct_without_coors": {
+          "dw10": {
+            "estimate": 0.10532185727186082,
+            "se": 0.025997549384993025
+          },
+          "db10": {
+            "estimate": 0.05444431042410273,
+            "se": 0.023783629097094205
+          }
+        },
+        "placebo_roofed_slope_per_10pct": {
+          "estimate": -0.010437282950514841,
+          "se": 0.06754360276167132
+        },
+        "placebo_roofed_with_month_dummies": {
+          "estimate": -0.11420864739492526,
+          "se": 0.0783909509208818
+        },
+        "pearson_dispersion": 1.2181869397543696
+      },
+      "four_seam (FF)": {
+        "outdoor_cells": 10576,
+        "outdoor_games": 6398,
+        "roofed_cells": 2039,
+        "roofed_games": 1324,
+        "lambda_by_cluster": {
+          "game_pk": {
+            "estimate": 0.812291519172441,
+            "se": 0.18671525582198914
+          },
+          "pitcher": {
+            "estimate": 0.812291519172441,
+            "se": 0.22845840569423487
+          },
+          "venue_id": {
+            "estimate": 0.812291519172441,
+            "se": 0.2163735667219059
+          }
+        },
+        "lambda_with_month_dummies": {
+          "estimate": 0.7824494352348272,
+          "se": 0.19921518247729642
+        },
+        "lambda_within_between": {
+          "eff_w": {
+            "estimate": 1.045772740093761,
+            "se": 0.2977986661698661
+          },
+          "eff_b": {
+            "estimate": 0.6599831246578196,
+            "se": 0.23644229686309337
+          }
+        },
+        "lambda_within_between_clustered_by_park": {
+          "eff_w": {
+            "estimate": 1.045772740093761,
+            "se": 0.3489419680639798
+          },
+          "eff_b": {
+            "estimate": 0.6599831246578196,
+            "se": 0.2626405387122571
+          }
+        },
+        "slope_per_10pct": {
+          "dw10": {
+            "estimate": 0.11518608182750703,
+            "se": 0.032800875576933876
+          },
+          "db10": {
+            "estimate": 0.06134097721879159,
+            "se": 0.021975715747213114
+          }
+        },
+        "slope_per_10pct_with_month_dummies": {
+          "dw10": {
+            "estimate": 0.11752562311491015,
+            "se": 0.04068218732025397
+          },
+          "db10": {
+            "estimate": 0.06083783701897132,
+            "se": 0.022071639573275
+          }
+        },
+        "slope_per_10pct_without_coors": {
+          "dw10": {
+            "estimate": 0.10921832787819505,
+            "se": 0.033640673158327174
+          },
+          "db10": {
+            "estimate": 0.05564062378682908,
+            "se": 0.033011868676286416
+          }
+        },
+        "placebo_roofed_slope_per_10pct": {
+          "estimate": -0.028893824419646635,
+          "se": 0.10030208600590815
+        },
+        "placebo_roofed_with_month_dummies": {
+          "estimate": -0.09453873987516474,
+          "se": 0.11488281676666395
+        },
+        "pearson_dispersion": 1.286790853954262
+      }
+    },
+    "2024-2025": {
+      "fastballs_and_changeup (FF, SI, CH)": {
+        "outdoor_cells": 14333,
+        "outdoor_games": 4003,
+        "roofed_cells": 2751,
+        "roofed_games": 815,
+        "lambda_by_cluster": {
+          "game_pk": {
+            "estimate": 0.5430428570628608,
+            "se": 0.19374931810125565
+          },
+          "pitcher": {
+            "estimate": 0.5430428570628608,
+            "se": 0.17897446521098764
+          },
+          "venue_id": {
+            "estimate": 0.5430428570628608,
+            "se": 0.41560899322340616
+          }
+        },
+        "lambda_with_month_dummies": {
+          "estimate": 0.45862829769053676,
+          "se": 0.2115233774012723
+        },
+        "lambda_within_between": {
+          "eff_w": {
+            "estimate": 1.2038445469027923,
+            "se": 0.28921124227781847
+          },
+          "eff_b": {
+            "estimate": 0.06644568131128702,
+            "se": 0.25190317631006437
+          }
+        },
+        "lambda_within_between_clustered_by_park": {
+          "eff_w": {
+            "estimate": 1.2038445469027923,
+            "se": 0.24586473599828643
+          },
+          "eff_b": {
+            "estimate": 0.06644568131128702,
+            "se": 0.4565875543580102
+          }
+        },
+        "slope_per_10pct": {
+          "dw10": {
+            "estimate": 0.1380620834832693,
+            "se": 0.032825402124656344
+          },
+          "db10": {
+            "estimate": 0.009472029753523951,
+            "se": 0.022178828306046967
+          }
+        },
+        "slope_per_10pct_with_month_dummies": {
+          "dw10": {
+            "estimate": 0.15399717633071763,
+            "se": 0.04106395390155517
+          },
+          "db10": {
+            "estimate": 0.008744407851453065,
+            "se": 0.02226521530639961
+          }
+        },
+        "slope_per_10pct_without_coors": {
+          "dw10": {
+            "estimate": 0.1342765811689512,
+            "se": 0.033304564287604435
+          },
+          "db10": {
+            "estimate": 0.09139530470831764,
+            "se": 0.03615374575088696
+          }
+        },
+        "placebo_roofed_slope_per_10pct": {
+          "estimate": -0.002426049496280474,
+          "se": 0.06789604642754116
+        },
+        "placebo_roofed_with_month_dummies": {
+          "estimate": -0.02540205703746548,
+          "se": 0.07985888297530992
+        },
+        "pearson_dispersion": 1.201294415895047
+      },
+      "four_seam (FF)": {
+        "outdoor_cells": 6565,
+        "outdoor_games": 3892,
+        "roofed_cells": 1240,
+        "roofed_games": 775,
+        "lambda_by_cluster": {
+          "game_pk": {
+            "estimate": 0.24274953655597614,
+            "se": 0.24307676342736717
+          },
+          "pitcher": {
+            "estimate": 0.24274953655597614,
+            "se": 0.24335507684253851
+          },
+          "venue_id": {
+            "estimate": 0.24274953655597614,
+            "se": 0.49568707797500394
+          }
+        },
+        "lambda_with_month_dummies": {
+          "estimate": 0.18322374716853257,
+          "se": 0.2643510578035489
+        },
+        "lambda_within_between": {
+          "eff_w": {
+            "estimate": 1.2499268073827587,
+            "se": 0.394935673903385
+          },
+          "eff_b": {
+            "estimate": -0.3284190211999224,
+            "se": 0.30069781415404007
+          }
+        },
+        "lambda_within_between_clustered_by_park": {
+          "eff_w": {
+            "estimate": 1.2499268073827587,
+            "se": 0.319307342046606
+          },
+          "eff_b": {
+            "estimate": -0.3284190211999224,
+            "se": 0.46328650590965037
+          }
+        },
+        "slope_per_10pct": {
+          "dw10": {
+            "estimate": 0.13767252290461957,
+            "se": 0.043499979590937043
+          },
+          "db10": {
+            "estimate": -0.03052433152451748,
+            "se": 0.027947832419694976
+          }
+        },
+        "slope_per_10pct_with_month_dummies": {
+          "dw10": {
+            "estimate": 0.18182784015289782,
+            "se": 0.05496053982179317
+          },
+          "db10": {
+            "estimate": -0.032318509113486577,
+            "se": 0.0280766553637919
+          }
+        },
+        "slope_per_10pct_without_coors": {
+          "dw10": {
+            "estimate": 0.13690044299191506,
+            "se": 0.044201695880302344
+          },
+          "db10": {
+            "estimate": 0.046452979359772245,
+            "se": 0.0445387128725095
+          }
+        },
+        "placebo_roofed_slope_per_10pct": {
+          "estimate": 0.031746050973851456,
+          "se": 0.08351093738488585
+        },
+        "placebo_roofed_with_month_dummies": {
+          "estimate": -0.005604178384363889,
+          "se": 0.101385876499273
+        },
+        "pearson_dispersion": 1.2628457519532195
+      }
+    },
+    "2026": {
+      "fastballs_and_changeup (FF, SI, CH)": {
+        "outdoor_cells": 7596,
+        "outdoor_games": 1950,
+        "roofed_cells": 1745,
+        "roofed_games": 455,
+        "lambda_by_cluster": {
+          "game_pk": {
+            "estimate": 1.4922635125308725,
+            "se": 0.2453745565502568
+          },
+          "pitcher": {
+            "estimate": 1.4922635125308725,
+            "se": 0.26399512565210675
+          },
+          "venue_id": {
+            "estimate": 1.4922635125308725,
+            "se": 0.19721608455033507
+          }
+        },
+        "lambda_with_month_dummies": {
+          "estimate": 1.6131214019267666,
+          "se": 0.2649909623320505
+        },
+        "lambda_within_between": {
+          "eff_w": {
+            "estimate": 1.662302774380829,
+            "se": 0.3607465542079498
+          },
+          "eff_b": {
+            "estimate": 1.358993643661499,
+            "se": 0.334143651794003
+          }
+        },
+        "lambda_within_between_clustered_by_park": {
+          "eff_w": {
+            "estimate": 1.662302774380829,
+            "se": 0.28601118934752523
+          },
+          "eff_b": {
+            "estimate": 1.358993643661499,
+            "se": 0.22889870420844052
+          }
+        },
+        "slope_per_10pct": {
+          "dw10": {
+            "estimate": 0.1963805406200742,
+            "se": 0.04121180597521389
+          },
+          "db10": {
+            "estimate": 0.11954106757857376,
+            "se": 0.029393971698314817
+          }
+        },
+        "slope_per_10pct_with_month_dummies": {
+          "dw10": {
+            "estimate": 0.24701868262213567,
+            "se": 0.04922470808568511
+          },
+          "db10": {
+            "estimate": 0.11952924081065429,
+            "se": 0.029519614904805078
+          }
+        },
+        "slope_per_10pct_without_coors": {
+          "dw10": {
+            "estimate": 0.19982616968672934,
+            "se": 0.04222075903218475
+          },
+          "db10": {
+            "estimate": 0.13046582111789945,
+            "se": 0.042482308501805024
+          }
+        },
+        "placebo_roofed_slope_per_10pct": {
+          "estimate": 0.07443136804185145,
+          "se": 0.1019124401078694
+        },
+        "placebo_roofed_with_month_dummies": {
+          "estimate": 0.016436235034319673,
+          "se": 0.12270790536417128
+        },
+        "pearson_dispersion": 1.1814815502507257
+      },
+      "four_seam (FF)": {
+        "outdoor_cells": 3293,
+        "outdoor_games": 1914,
+        "roofed_cells": 752,
+        "roofed_games": 446,
+        "lambda_by_cluster": {
+          "game_pk": {
+            "estimate": 1.552045396625322,
+            "se": 0.31639989885714276
+          },
+          "pitcher": {
+            "estimate": 1.552045396625322,
+            "se": 0.3357515019756918
+          },
+          "venue_id": {
+            "estimate": 1.552045396625322,
+            "se": 0.23903294858848023
+          }
+        },
+        "lambda_with_month_dummies": {
+          "estimate": 1.849620905823303,
+          "se": 0.3385770935956066
+        },
+        "lambda_within_between": {
+          "eff_w": {
+            "estimate": 1.9884953248003476,
+            "se": 0.5264237505270455
+          },
+          "eff_b": {
+            "estimate": 1.2627400171229546,
+            "se": 0.3933495729380047
+          }
+        },
+        "lambda_within_between_clustered_by_park": {
+          "eff_w": {
+            "estimate": 1.9884953248003476,
+            "se": 0.49912786690575517
+          },
+          "eff_b": {
+            "estimate": 1.2627400171229546,
+            "se": 0.36243352436442705
+          }
+        },
+        "slope_per_10pct": {
+          "dw10": {
+            "estimate": 0.21902175914007121,
+            "se": 0.0579826638039111
+          },
+          "db10": {
+            "estimate": 0.11736316237442446,
+            "se": 0.036559188093061294
+          }
+        },
+        "slope_per_10pct_with_month_dummies": {
+          "dw10": {
+            "estimate": 0.3351882443333427,
+            "se": 0.06974062320098666
+          },
+          "db10": {
+            "estimate": 0.12007742323348863,
+            "se": 0.036086009919056215
+          }
+        },
+        "slope_per_10pct_without_coors": {
+          "dw10": {
+            "estimate": 0.2172065245258223,
+            "se": 0.06013500089841214
+          },
+          "db10": {
+            "estimate": 0.07291907353928559,
+            "se": 0.05711553184990244
+          }
+        },
+        "placebo_roofed_slope_per_10pct": {
+          "estimate": -0.008735847441366865,
+          "se": 0.12348473099461994
+        },
+        "placebo_roofed_with_month_dummies": {
+          "estimate": -0.010375400079844624,
+          "se": 0.14946073498971363
+        },
+        "pearson_dispersion": 1.2387279848867017
+      }
+    },
+    "2020-2026": {
+      "fastballs_and_changeup (FF, SI, CH)": {
+        "outdoor_cells": 44424,
+        "outdoor_games": 12608,
+        "roofed_cells": 8972,
+        "roofed_games": 2670,
+        "lambda_by_cluster": {
+          "game_pk": {
+            "estimate": 0.8532883517750647,
+            "se": 0.10379560728368738
+          },
+          "pitcher": {
+            "estimate": 0.8532883517750647,
+            "se": 0.10778890827880201
+          },
+          "venue_id": {
+            "estimate": 0.8532883517750647,
+            "se": 0.17810715924519824
+          }
+        },
+        "lambda_with_month_dummies": {
+          "estimate": 0.805972640750594,
+          "se": 0.11134259661968939
+        },
+        "lambda_within_between": {
+          "eff_w": {
+            "estimate": 1.1533412009119273,
+            "se": 0.15865954342197194
+          },
+          "eff_b": {
+            "estimate": 0.6317871968255362,
+            "se": 0.1349410656432599
+          }
+        },
+        "lambda_within_between_clustered_by_park": {
+          "eff_w": {
+            "estimate": 1.1533412009119273,
+            "se": 0.13783078129415396
+          },
+          "eff_b": {
+            "estimate": 0.6317871968255362,
+            "se": 0.2192382094036205
+          }
+        },
+        "slope_per_10pct": {
+          "dw10": {
+            "estimate": 0.13263390999389718,
+            "se": 0.0180293652970203
+          },
+          "db10": {
+            "estimate": 0.0569531274620764,
+            "se": 0.011776195267179703
+          }
+        },
+        "slope_per_10pct_with_month_dummies": {
+          "dw10": {
+            "estimate": 0.1358439444745455,
+            "se": 0.021975237935648022
+          },
+          "db10": {
+            "estimate": 0.05628947113488578,
+            "se": 0.011811478246671126
+          }
+        },
+        "slope_per_10pct_without_coors": {
+          "dw10": {
+            "estimate": 0.13073217511552135,
+            "se": 0.01844710713006941
+          },
+          "db10": {
+            "estimate": 0.07797328816144104,
+            "se": 0.018058048885221983
+          }
+        },
+        "placebo_roofed_slope_per_10pct": {
+          "estimate": 0.010562716104486709,
+          "se": 0.044095478379714
+        },
+        "placebo_roofed_with_month_dummies": {
+          "estimate": -0.056267292319041345,
+          "se": 0.05172811722021983
+        },
+        "pearson_dispersion": 1.2060387552562175
+      },
+      "four_seam (FF)": {
+        "outdoor_cells": 20434,
+        "outdoor_games": 12204,
+        "roofed_cells": 4031,
+        "roofed_games": 2545,
+        "lambda_by_cluster": {
+          "game_pk": {
+            "estimate": 0.7575587258308463,
+            "se": 0.13512942420837706
+          },
+          "pitcher": {
+            "estimate": 0.7575587258308463,
+            "se": 0.14337542979324733
+          },
+          "venue_id": {
+            "estimate": 0.7575587258308463,
+            "se": 0.222566062933916
+          }
+        },
+        "lambda_with_month_dummies": {
+          "estimate": 0.7733629173143359,
+          "se": 0.1456280469490324
+        },
+        "lambda_within_between": {
+          "eff_w": {
+            "estimate": 1.2698069874206614,
+            "se": 0.21686469663223537
+          },
+          "eff_b": {
+            "estimate": 0.43688055520882785,
+            "se": 0.17003514547274684
+          }
+        },
+        "lambda_within_between_clustered_by_park": {
+          "eff_w": {
+            "estimate": 1.2698069874206614,
+            "se": 0.15888656147713243
+          },
+          "eff_b": {
+            "estimate": 0.43688055520882785,
+            "se": 0.251719414265809
+          }
+        },
+        "slope_per_10pct": {
+          "dw10": {
+            "estimate": 0.13986221475333457,
+            "se": 0.023886446580677328
+          },
+          "db10": {
+            "estimate": 0.040605099105059696,
+            "se": 0.015803619206544668
+          }
+        },
+        "slope_per_10pct_with_month_dummies": {
+          "dw10": {
+            "estimate": 0.1749520419719966,
+            "se": 0.029671128652243424
+          },
+          "db10": {
+            "estimate": 0.039797105316079336,
+            "se": 0.015851530386531122
+          }
+        },
+        "slope_per_10pct_without_coors": {
+          "dw10": {
+            "estimate": 0.13591959968798814,
+            "se": 0.024455681568446373
+          },
+          "db10": {
+            "estimate": 0.05547013298275411,
+            "se": 0.02405805762733573
+          }
+        },
+        "placebo_roofed_slope_per_10pct": {
+          "estimate": -0.0033696728106689085,
+          "se": 0.059072825932164744
+        },
+        "placebo_roofed_with_month_dummies": {
+          "estimate": -0.04446372835012918,
+          "se": 0.06939959689187876
+        },
+        "pearson_dispersion": 1.2712884009105165
+      }
+    }
+  }
+}
