@@ -8,6 +8,98 @@ Four sets of outputs, newest first.
 | `validation/` | Checks on 2024–2025, seasons the frozen model never saw |
 | `frozen_dev/` | The frozen model, fit on 2020–2023 with controls and a pitcher-by-park effect |
 | top level | The first fit on 2020–2023 and the 2023 pilot, kept for the record (described at the end) |
+| `audit_*/` | Reruns and extra checks from the December 2026 audit, made after the 2026 test (exploratory) |
+
+## Audit, December 2026
+
+After the 2026 test, every stored result was rerun from a fresh download. The frozen fit,
+the 2024–2025 validation and the 2026 test all reproduced the stored numbers. The audit
+found no error that changes a conclusion, and the problems it did find are fixed or stated
+below. Everything in this section was done after all seasons had been seen, so it is
+exploratory. The frozen files and the 2026 test files are unchanged.
+
+**Convergence of the single-season refit (fixed).** The refit on 2026 alone in
+`test_2026/whiff.json` did not converge for two scale parameters (`sigma_pp` and
+`sigma_pps`: r-hat 1.60 and 1.66, effective sample size 7). With one season a pitcher-pitch
+and a pitcher-pitch-season are the same thing, so the model had the same effect twice. The
+model now leaves the season-level baseline out when there is one season. Refit
+(`audit_refit_2026/whiff.json`): no divergences, largest r-hat 1.01. The slopes in the table
+above did not move by more than 0.01 (four-seam within park 0.264, between parks 0.134), and
+the slope correlation with the frozen fit is 0.007 instead of 0.003. Fits now store
+divergences and the worst r-hat and effective sample size over all parameters.
+
+**Movement fit (rerun).** The frozen movement fit had r-hat up to 1.055. With 1,000 draws
+(`audit_movement/`) the largest is 1.01 with no divergences, and no elasticity changes by
+more than 0.03.
+
+**Within-park and between-park parts tested separately** (`audit_checks/robustness.json`,
+`scripts/13_robustness.py`; four-seam, sinker and changeup; share of the frozen effect, SE
+clustered by park):
+
+| Period | Within park (day to day) | Between parks |
+|---|---|---|
+| 2020–2023 (in sample) | 0.95 (0.30) | 0.73 (0.20) |
+| 2024–2025 | 1.20 (0.25) | 0.07 (0.46) |
+| 2026 | 1.66 (0.29) | 1.36 (0.23) |
+
+The day-to-day part held in both later periods. The between-park part did not appear in
+2024–2025. It rests on about 25 outdoor parks and leans on Coors Field: without Coors the
+2024–2025 between-park slope is 0.091 (SE 0.036) per 10% of density, with it 0.009 (0.022).
+In sample the share is 0.82, not 1, so this instrument reads a little low throughout.
+The script keeps a few more cells than `07_validate.py`, so its pooled shares are 0.54 and
+1.49 where the validation script gives 0.57 and 1.47.
+
+**Standard errors.** The validation script clusters by game. That is right for the
+day-to-day part but too optimistic for the between-park part, which varies only across
+parks. Clustered by park, the pooled 2024–2025 share is 0.54 with SE 0.42 instead of 0.19.
+The 2026 primary test does not depend on this: 1.49 with SE 0.20 by park, 0.26 by pitcher,
+0.25 by game.
+
+**Month adjustment.** Adding a dummy for every month of every season leaves the day-to-day
+slope per 10% of density at 0.087 (SE 0.031) for 2020–2023, 0.154 (0.041) for 2024–2025
+and 0.247 (0.049) for 2026.
+
+**Closed-roof placebo (new).** In games under a closed roof or a dome, the slope of whiffs
+on the outside air's density is 0.011 (SE 0.044) over 2020–2026, against 0.133 (0.018) in
+outdoor games; by period −0.010 (0.068), −0.002 (0.068) and 0.074 (0.102). The roofed
+sample is about a fifth the size of the outdoor one, so single periods are imprecise.
+
+**Density and temperature.** Within a park, log density and temperature correlate at −0.95
+to −0.97 in every season, and the within-park standard deviation of density is about 2%.
+The day-to-day result cannot separate air density from temperature, and a typical
+game-to-game change is worth 0.3 to 0.4 whiffs per 100 swings.
+
+**Extra game-to-game variation.** Whiff counts vary about 20% more than a binomial allows
+(dispersion 1.18 to 1.29). Refitting 2020–2023 with a pitcher-game effect
+(`audit_dev_game_effect/whiff.json`, `--game-effect`; its scale is 0.18 on the logit scale)
+leaves the league slopes and their intervals essentially unchanged: four-seam within park
+0.108 (0.047, 0.167), sinker 0.132 (0.026, 0.236), changeup 0.105 (0.016, 0.195). The spread
+of individual slopes falls from 0.235 to 0.207, and one pitcher-pitch has an interval
+excluding zero instead of three.
+
+**Shuffle test (strengthened).** The original shuffle moved within-park density only among
+a pitcher's games in the same park, month and season. More than half of pitcher-games
+(54%) have no such partner, only 28% changed value, and the shuffled densities correlated
+at 0.84 with the real ones, so that reference range mostly contained the real data. The new
+shuffle (`--shuffle anomaly`, `audit_shuffle_anomaly/`) keeps each game's park and its
+park-month level and permutes only the day-to-day departure across the pitcher's whole
+season; 94% of cells change. In 20 refits the spread of slopes ranged from 0.117 to 0.211
+(mean 0.166), all below the 0.235 in the real data, and 0.5 pitcher-pitches on average had
+intervals excluding zero against 3. So within 2020–2023 pitchers' day-to-day slopes differ
+by more than chance in this model. With the pitcher-game effect the real spread is 0.207,
+inside that range, and the slopes do not carry over to later seasons (0.20, then 0.003), so
+the conclusion that there is no usable pitcher-level result stands. The pitcher-by-park
+leak noted for the first fit is closed in the frozen model: individual slopes apply to
+within-park density only, and both shuffles leave every game in its own park.
+
+**Slope persistence.** The script that produced `slope_persistence.json` was missing from
+the repository. `scripts/05_slope_persistence.py` reproduces both stored correlations
+(0.003 for 2026 and 0.20 for 2024–2025).
+
+**Smaller points, not changed.** The opponent's whiff tendency is a full-season figure that
+includes the game itself. Bunt attempts count as swings. The month of a game is taken in
+UTC. The first-pitch weather comes from a gridded reanalysis, which agrees with the
+temperature recorded at the ballpark (correlation 0.92 to 0.96, model about 1 °F cooler).
 
 ## Test on 2026 (`test_2026/`)
 
@@ -40,6 +132,9 @@ pitchers), slopes per 10% density with 90% intervals:
 | Curveball | -0.013 (-0.218, 0.187) | -0.139 | 0.030 (-0.100, 0.172) | -0.016 |
 | Slider | -0.123 (-0.290, 0.042) | -0.034 | 0.124 (0.020, 0.226) | 0.013 |
 | Sweeper | -0.031 (-0.230, 0.177) | 0.015 | -0.187 (-0.307, -0.064) | -0.162 |
+
+The refit above did not converge for two scale parameters; see the audit section. The
+slopes shown are unaffected.
 
 Individual slopes (`slope_persistence.json`): across 321 pitcher-pitches present in both
 periods, frozen and 2026 slopes correlate at 0.003; shuffling the pairing gives -0.09 to
@@ -128,7 +223,7 @@ interval excluding zero there.
 ## Known limitations
 
 - Traits are computed over the same seasons, not from prior seasons.
-- The indoor placebo has not been run.
+- The indoor placebo was not part of the plan; it was run afterwards in the audit.
 - Only vertical break is modelled for movement.
 - The validation check was run once, right after the frozen file was written
   (sha256 of `frozen_dev/whiff.json` begins `3e4cc77a`).

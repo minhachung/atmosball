@@ -1,0 +1,166 @@
+{
+  "seasons": [
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "cells": 39786,
+  "pitcher_pitches": 1176,
+  "pitchers": 325,
+  "pitch_types": [
+    "CH",
+    "CU",
+    "FC",
+    "FF",
+    "FS",
+    "KC",
+    "SI",
+    "SL",
+    "ST"
+  ],
+  "shuffle": "anomaly",
+  "game_effect": false,
+  "runs": [
+    {
+      "perm": 0,
+      "sigma_b_mean": 0.21103820653823716,
+      "n_excluding_zero": 1,
+      "share_of_cells_moved": 0.9405318453727441,
+      "divergences": 0
+    },
+    {
+      "perm": 1,
+      "sigma_b_mean": 0.13008271827921755,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9411099381692053,
+      "divergences": 0
+    },
+    {
+      "perm": 2,
+      "sigma_b_mean": 0.19148394097553426,
+      "n_excluding_zero": 1,
+      "share_of_cells_moved": 0.9419142411903685,
+      "divergences": 0
+    },
+    {
+      "perm": 3,
+      "sigma_b_mean": 0.14054358899647612,
+      "n_excluding_zero": 1,
+      "share_of_cells_moved": 0.9449303775197305,
+      "divergences": 0
+    },
+    {
+      "perm": 4,
+      "sigma_b_mean": 0.11747129660492087,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9375659779822048,
+      "divergences": 0
+    },
+    {
+      "perm": 5,
+      "sigma_b_mean": 0.20676921827720987,
+      "n_excluding_zero": 1,
+      "share_of_cells_moved": 0.9418891067209572,
+      "divergences": 0
+    },
+    {
+      "perm": 6,
+      "sigma_b_mean": 0.18091845018560243,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9421153169456593,
+      "divergences": 0
+    },
+    {
+      "perm": 7,
+      "sigma_b_mean": 0.1349793893783045,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9420650480068365,
+      "divergences": 0
+    },
+    {
+      "perm": 8,
+      "sigma_b_mean": 0.185098652444263,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.943170964660936,
+      "divergences": 0
+    },
+    {
+      "perm": 9,
+      "sigma_b_mean": 0.17713789900917606,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9453325290303122,
+      "divergences": 0
+    },
+    {
+      "perm": 10,
+      "sigma_b_mean": 0.14199706177048937,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.941738299904489,
+      "divergences": 0
+    },
+    {
+      "perm": 11,
+      "sigma_b_mean": 0.12836794956439196,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9406072487809782,
+      "divergences": 0
+    },
+    {
+      "perm": 12,
+      "sigma_b_mean": 0.2047729257275588,
+      "n_excluding_zero": 3,
+      "share_of_cells_moved": 0.9377921882069069,
+      "divergences": 0
+    },
+    {
+      "perm": 13,
+      "sigma_b_mean": 0.17857208353751716,
+      "n_excluding_zero": 2,
+      "share_of_cells_moved": 0.9407831900668577,
+      "divergences": 0
+    },
+    {
+      "perm": 14,
+      "sigma_b_mean": 0.18925013603868665,
+      "n_excluding_zero": 1,
+      "share_of_cells_moved": 0.9453073945609008,
+      "divergences": 0
+    },
+    {
+      "perm": 15,
+      "sigma_b_mean": 0.15360153216464367,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9407580555974463,
+      "divergences": 0
+    },
+    {
+      "perm": 16,
+      "sigma_b_mean": 0.14495960599182672,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9362087166339919,
+      "divergences": 0
+    },
+    {
+      "perm": 17,
+      "sigma_b_mean": 0.1656017719870203,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9449303775197305,
+      "divergences": 0
+    },
+    {
+      "perm": 18,
+      "sigma_b_mean": 0.20806091979211094,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9406323832503896,
+      "divergences": 0
+    },
+    {
+      "perm": 19,
+      "sigma_b_mean": 0.12622170973475072,
+      "n_excluding_zero": 0,
+      "share_of_cells_moved": 0.9418137033127231,
+      "divergences": 0
+    }
+  ]
+}

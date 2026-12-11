@@ -37,16 +37,18 @@ The study has been run through its one-time test on the 2026 season. Full number
 **Findings**
 
 1. **Thin air takes break off pitches.** Vertical break changes by about 1% for every 1% change in air density for four-seamers, sinkers, curveballs and changeups, both day to day within a park and between parks.
-2. **Fastballs and changeups miss fewer bats in thin air.** In the 2020–2023 fit, a four-seamer loses roughly 1.5 whiffs per 100 swings for every 10% drop in air density. Ten percent is about a hot July afternoon against a cold April night; Coors Field is about 17% thinner than a sea-level park.
-3. **The effect held out of sample.** Using the frozen 2020–2023 estimates unchanged, the share of the effect that appeared was 0.57 (SE 0.19) in 2024–2025 and 1.47 (SE 0.25) in the locked 2026 test, which met its pre-set rule. The direction is solid; the size is known only loosely.
-4. **It is about pitch types, not pitchers.** Break, velocity and spin did not predict sensitivity beyond pitch type. Individual slopes from 2020–2023 correlated at 0.20 with 2024–2025 slopes and at 0.003 with 2026 slopes.
-5. **Breaking balls are unresolved.** Their estimates change sign from period to period.
+2. **Fastballs and changeups miss fewer bats in thin air, by a small amount.** In the 2020–2023 fit, a four-seamer loses roughly 1.5 whiffs per 100 swings for every 10% drop in air density. Ten percent is an extreme: about a hot July afternoon against a cold April night. From one game to the next at the same park, density typically moves by about 2%, which is 0.3 to 0.4 whiffs per 100 swings. Coors Field is about 17% thinner than a sea-level park.
+3. **The effect held out of sample.** Using the frozen 2020–2023 estimates unchanged, the share of the effect that appeared was 0.57 (SE 0.19) in 2024–2025 and 1.47 (SE 0.25) in the locked 2026 test, which met its pre-set rule. The direction is solid; the size is known only loosely. The day-to-day part of the effect appeared at full size in both later periods. The park-to-park part appeared in 2026 but not in 2024–2025 (share 0.07, SE 0.25), so it is the weaker half.
+4. **It is the outdoor air, not the calendar.** In games played under a closed roof, the air outside has no relation to whiffs (0.01, SE 0.04, per 10% of density, against 0.13, SE 0.02, outdoors, over 2020–2026). The outdoor effect also survives a separate adjustment for every month of every season. This check was added after the 2026 test and is exploratory.
+5. **Density or temperature cannot be told apart.** Within a park, air density and temperature move together almost perfectly (correlation −0.97). The day-to-day result could equally be described as fewer fastball whiffs on warm days. The physical reading rests on pitch movement following density, not on the whiff data alone.
+6. **It is about pitch types, not pitchers.** Break, velocity and spin did not predict sensitivity beyond pitch type. Individual slopes from 2020–2023 correlated at 0.20 with 2024–2025 slopes and at 0.003 with 2026 slopes.
+7. **Breaking balls are unresolved.** Their estimates change sign from period to period.
 
-**What a team could do with it.** Adjust pitch grades for the air they were thrown in, so pitchers in different parks are compared fairly, and lean less on fastballs and changeups in thin air. The results do not support choosing or scheduling individual pitchers by weather.
+**What a team could do with it.** Adjust fastball and changeup whiff rates for the temperature and air of the day they were thrown in before comparing outings. The adjustment is small: a few tenths of a whiff per 100 swings on a typical day and about one on an extreme day. Adjusting between parks, and leaning less on fastballs at altitude, is supported less firmly, because the park-to-park half of the effect rests on about 25 parks, depends heavily on Coors Field, and did not appear in 2024–2025. The results do not support choosing or scheduling individual pitchers by weather.
 
 **The motivating question.** Tarik Skubal's pitches show no special sensitivity to air density, so it does not explain Detroit versus Los Angeles.
 
-**Limits.** The outcome is whiffs, not runs. Movement was modelled for vertical break only. The roof-closed placebo, the gradient-boosting and causal-forest benchmarks, the model ladder scored by predictive density, and the dashboard described below were not built. The 2026 season has now been used, so any new claim needs a later season or the label "exploratory".
+**Limits.** The outcome is whiffs, not runs. Movement was modelled for vertical break only. The gradient-boosting and causal-forest benchmarks, the model ladder scored by predictive density, and the dashboard described below were not built. The 2026 season has now been used, so any new claim needs a later season or the label "exploratory". An audit after the test reran every result from a fresh download and added the checks described in [`results/README.md`](results/README.md#audit-december-2026).
 
 The sections below describe the design as it was specified before the analysis.
 
@@ -286,7 +288,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 
 pip install -e .
-pip install nutpie pytest
+pip install pytest
 ```
 
 ## Reproducing the results
@@ -308,10 +310,28 @@ python scripts/07_validate.py --frozen results/frozen_dev/whiff.json --seasons 2
 
 The 2026 test season needs `--unlock-test` on each script; see `TEST_PLAN_2026.md`.
 
+Checks added by the audit after the test (see `results/README.md`):
+
+```bash
+# Slope persistence between two fits
+python scripts/05_slope_persistence.py --a results/frozen_dev --b results/validation \
+    --out results/audit_checks/slope_persistence_2024_25.json
+
+# Closed-roof placebo, within-park and between-park parts, clustering by park, month dummies
+python scripts/13_robustness.py --frozen results/frozen_dev/whiff.json \
+    --periods 2020-2023 2024-2025 2026 2020-2026 --unlock-test
+
+# Whiff model with a pitcher-game effect, and the shuffle that moves every game
+python scripts/04_fit_hierarchical.py --stages whiff --game-effect --out results/audit_dev_game_effect
+python scripts/04_fit_hierarchical.py --stages perm --perms 20 --shuffle anomaly \
+    --out results/audit_shuffle_anomaly
+```
+
 ## Running Tests
 
 ```bash
-pytest -v
+pytest -v              # includes one short MCMC fit
+pytest -m "not slow"   # skips it
 ```
 
 ## Research Validity and Limitations
