@@ -26,6 +26,18 @@ The first version of this design asked whether starting pitchers differ in how t
 
 The strikeout model is kept as a secondary, downstream outcome.
 
+## Conclusion in Brief
+
+**Outdoor air changes how fastballs and changeups play by a small, predictable amount for every pitcher, and no pitcher is individually weather-sensitive.**
+
+- **The league-wide effect is real.** Fastballs and changeups get fewer whiffs on warm, thin-air days. This held in 2020–2023, in 2024–2025 and in the locked 2026 test, and it disappears under a closed roof.
+- **It is small.** A typical day is worth 0.3 to 0.4 whiffs per 100 swings; an extreme day about 1 to 1.5.
+- **It is not personal.** Each pitcher's weather slope from 2020–2023 had no relation to his slope in 2026 (correlation 0.003). That includes Tarik Skubal, so weather does not explain Detroit versus Los Angeles.
+
+**What to do with it.** Correct fastball and changeup whiff rates for the day's air when judging a pitcher on a few outings; one correction works for everyone. Do not schedule starts, choose pitchers or explain a bad outing by the weather: that idea was tested on seasons the model had never seen, and the answer is no.
+
+**Limits.** The comparison between parks is weaker than the day-to-day one, and the data cannot say whether the cause is air density or temperature itself.
+
 ## Results
 
 The study has been run through its one-time test on the 2026 season. Full numbers are in [`results/README.md`](results/README.md); the test plan, written before any 2026 data was downloaded, is in [`TEST_PLAN_2026.md`](TEST_PLAN_2026.md).
